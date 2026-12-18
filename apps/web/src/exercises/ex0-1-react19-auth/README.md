@@ -30,7 +30,7 @@ Chạy test: `npm run test -w @lab6/web -- ex0-1`
 - Dữ liệu đúng: gọi `onSubmit(data)` một lần với dữ liệu đã qua Zod.
 
 ### 4. `mountApp.tsx`
-- `mountApp(container)`: nếu `container` là `null` thì ném `Error('Root container missing')`.
+- `mountApp(container, app)` (app là một React element, trả về root): nếu `container` là `null` thì ném `Error('Root container missing')`.
 - Ngược lại dùng `createRoot(container).render(<StrictMode>...</StrictMode>)`.
 
 ## Không làm
