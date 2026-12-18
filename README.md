@@ -5,15 +5,18 @@ Phan Lê Duy Bảo - MSSV 24520180 - Môn Phát triển ứng dụng Web (UIT).
 
 ## Cấu trúc
 ```
-.github/workflows/ci.yml   CI: typecheck, lint, Vitest, Playwright
-AGENTS.md                  Quy tắc cho AI agent
-project-rules.md           Quy tắc dự án (đính kèm vào mọi prompt)
-AI_FAILURE_AUDIT.md        Nhật ký lỗi AI (15% điểm)
-TASK_DECOMPOSITION.md      Phân rã công việc
-apps/web                   React 19 + TypeScript strict + Vite
-apps/api                   Express 5 + Mongoose 8 + presigner
-packages/mcp-audit-server  MCP server v2 + ToolLoopAgent
-tests/e2e                  Playwright
+AGENTS.md  project-rules.md  AI_FAILURE_AUDIT.md  TASK_DECOMPOSITION.md
+.github/workflows/ci.yml          Ex 3.1: CI gates
+docs/                             Ex 3.1 và Ex 3.2
+apps/web/src/                     React 19 + TypeScript strict
+  exercises/ex0-1-..., ex0-2-...
+  sprints/sprint-1-..., sprint-2-...
+  homework/hw1-..., hw3-...
+apps/api/src/                     Express 5 + Mongoose 8
+  exercises/ex1-2-...  sprints/sprint-2-...  homework/hw1-...
+packages/mcp-audit-server/src/    MCP server v2 + ToolLoopAgent
+  exercises/ex2-1-..., ex2-2-...  sprints/sprint-3-...  homework/hw2-...
+tests/e2e/                        Playwright
 ```
 
 ## Bắt đầu
