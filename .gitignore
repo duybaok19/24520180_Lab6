@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+
+# Secrets: KHÔNG BAO GIỜ commit
+.env
+.env.*
+!.env.example
+*service-account*.json
+*.pem

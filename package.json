@@ -1,0 +1,13 @@
+{
+  "name": "24520180-lab6",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Lab 6 - Media Social Architecture, AI Agents for Web Dev (24520180)",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "playwright test --pass-with-no-tests"
+  }
+}
