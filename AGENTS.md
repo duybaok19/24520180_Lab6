@@ -15,7 +15,7 @@ Quy tắc cho mọi AI agent làm việc trong repo này (chuẩn AAIF).
 - Kiểm tra kiểu: `npm run typecheck` (`tsc --noEmit`, 0 lỗi)
 - Lint: `npm run lint`
 - Unit test: `npm run test`
-- E2E: `npm run e2e`
+- E2E: `npm run e2e` (chưa dùng trong CI cho tới khi cài `@playwright/test`)
 
 ## Quy trình bắt buộc cho mỗi sub-task
 1. Contract (README ngắn) -> 2. Viết test, thấy test ĐỎ đúng lý do -> 3. Viết code tối thiểu cho test XANH -> 4. Refactor.
@@ -34,6 +34,11 @@ Mỗi bước 1 commit nhỏ (atomic). Không gộp nhiều việc vào một co
 - Mọi vòng lặp agent phải có `stopWhen` (tối đa 15 bước).
 - Tool ghi/đổi file phải có người duyệt tay.
 - MCP qua HTTP: kiểm tra `Origin` (sai thì 403) và chỉ bind `127.0.0.1`.
+
+## Kiểm chứng
+- Sau mỗi tính năng phải phá thử: cố ý làm hỏng code, test phải ĐỎ; nếu vẫn xanh thì test yếu, phải sửa test.
+- Đối chiếu tên API với `node_modules` thật, không dựa vào slide hay trí nhớ.
+- Không mở, đọc hay in nội dung `.env`; tool quét chỉ báo đường dẫn và số dòng, không bao giờ in giá trị.
 
 ## Dữ liệu
 - Dùng dữ liệu hư cấu, không dùng tên hay thông tin người thật.
