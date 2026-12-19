@@ -14,7 +14,7 @@ Chạy test: `npm run test -w @lab6/web -- ex0-2 types`
 ## Contract
 
 ### 1. `src/types/post.ts`
-- `PostSchema` (Zod): `_id`, `authorUid`, `username`, `caption` (string), `mediaUrl` (URL hợp lệ), `createdAt` (chuỗi ISO datetime).
+- `PostSchema` (Zod): `_id`, `authorUid`, `username`, `caption` (string), `mediaUrl` (URL http hoặc https, từ chối `javascript:` và các scheme khác), `createdAt` (chuỗi ISO datetime).
 - Xuất `type Post = z.infer<typeof PostSchema>`.
 
 ### 2. `mergePost.ts`
