@@ -13,11 +13,11 @@ Dùng `@modelcontextprotocol/server` 2.x: `McpServer`, `registerTool` với `z.o
 - Tệp `.env`, `.env.local`... (trừ `.env.example`) được báo `env_file_committed`, và nội dung KHÔNG được đọc hay quét.
 
 ### 2. `auditWcagButtons.ts` (hàm thuần)
-- `auditWcagButtons(html: string, path?: string): ButtonIssue[]`, `ButtonIssue = { line, snippet, reason: 'missing_accessible_name' | 'missing_type' }`.
+- `auditWcagButtons(html: string): ButtonIssue[]`, `ButtonIssue = { line, snippet, reason: 'missing_accessible_name' | 'missing_type' }`.
 - `<button>` cần tên truy cập: có chữ nhìn thấy, hoặc `aria-label`/`aria-labelledby` không rỗng.
 - Nút chỉ chứa icon/ảnh không có `aria-label`, hoặc ảnh `alt=""`, bị báo `missing_accessible_name`.
 - `<button>` không có `type` bị báo `missing_type`.
-- Giới hạn đã biết: phân tích bằng chuỗi, không thay cho Playwright/axe; JSX `{...}` được coi là có chữ.
+- Giới hạn đã biết: phân tích bằng chuỗi, không thay cho Playwright/axe; JSX `{...}` được coi là có chữ; `<button />` tự đóng không được quét.
 
 ### 3. `collectFiles.ts`
 - `collectFiles(root): Promise<{ path: string; content: string }[]>`, đường dẫn tương đối so với `root`.
