@@ -1,0 +1,44 @@
+import { S3Client } from '@aws-sdk/client-s3';
+import { applicationDefault, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import mongoose from 'mongoose';
+import { createApp } from './exercises/ex1-2-express-media/app.js';
+import { createS3Signer } from './exercises/ex1-2-express-media/presign.js';
+
+// Giá trị thật chỉ đọc từ biến môi trường trên máy chạy server (xem .env.example).
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing environment variable ${name}`);
+  return value;
+}
+
+async function main(): Promise<void> {
+  await mongoose.connect(requireEnv('MONGODB_URI'));
+
+  initializeApp({ credential: applicationDefault(), projectId: requireEnv('FIREBASE_PROJECT_ID') });
+  const verifyToken = async (token: string) => {
+    const decoded = await getAuth().verifyIdToken(token);
+    return { uid: decoded.uid };
+  };
+
+  const client = new S3Client({
+    region: 'auto',
+    endpoint: `https://${requireEnv('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId: requireEnv('R2_ACCESS_KEY_ID'),
+      secretAccessKey: requireEnv('R2_SECRET_ACCESS_KEY'),
+    },
+  });
+  const sign = createS3Signer({ client, bucket: requireEnv('R2_BUCKET') });
+
+  const app = createApp({ verifyToken, sign });
+  const port = Number(process.env.PORT ?? 3000);
+  app.listen(port, () => {
+    console.log(`API listening on port ${port}`);
+  });
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : 'Server failed to start');
+  process.exit(1);
+});
