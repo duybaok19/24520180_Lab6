@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { Post } from '../../types/post';
 import { PostList } from './PostList';
 
@@ -15,7 +15,16 @@ function makePost(id: string, caption = `Bài ${id}`): Post {
   };
 }
 
+// React chỉ cảnh báo thiếu key MỘT lần cho mỗi component, nên phải theo dõi console.error
+// trong MỌI test, nếu không cảnh báo sẽ bị test chạy trước "nuốt" mất.
+let errorSpy: MockInstance<typeof console.error>;
+
+beforeEach(() => {
+  errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
 afterEach(() => {
+  expect(errorSpy).not.toHaveBeenCalled();
   vi.restoreAllMocks();
 });
 
@@ -82,8 +91,7 @@ describe('PostList', () => {
     expect(screen.getByRole('button', { name: 'Thích Mới' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('does not trigger React key warnings', () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  it('renders a list of posts without any React warning', () => {
     render(<PostList posts={[makePost('a'), makePost('b')]} />);
     expect(errorSpy).not.toHaveBeenCalled();
   });
