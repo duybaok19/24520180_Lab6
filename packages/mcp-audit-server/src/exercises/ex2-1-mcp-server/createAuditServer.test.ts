@@ -6,6 +6,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAuditServer } from './createAuditServer.js';
 
+let base: string;
 let root: string;
 let client: Client;
 
@@ -16,7 +17,9 @@ async function put(relative: string, content: string): Promise<void> {
 }
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'audit-server-'));
+  base = await mkdtemp(join(tmpdir(), 'audit-server-'));
+  root = join(base, 'repo');
+  await mkdir(root);
   const server = createAuditServer({ root });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: 'test-client', version: '1.0.0' });
@@ -25,7 +28,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await client.close();
-  await rm(root, { recursive: true, force: true });
+  await rm(base, { recursive: true, force: true });
 });
 
 describe('audit MCP server', () => {
@@ -80,7 +83,9 @@ describe('audit MCP server', () => {
   });
 
   it('audit_wcag_buttons refuses paths outside the root', async () => {
-    for (const path of ['../secret.txt', '/etc/passwd', 'src/../../x']) {
+    // Tệp thật nằm ngoài root, để việc bị chặn là do kiểm tra đường dẫn chứ không phải do tệp không tồn tại.
+    await writeFile(join(base, 'outside.html'), '<button></button>');
+    for (const path of ['../outside.html', join(base, 'outside.html'), 'src/../../outside.html']) {
       const result = await client.callTool({ name: 'audit_wcag_buttons', arguments: { path } });
       expect(result.isError, path).toBe(true);
     }
