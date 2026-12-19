@@ -63,6 +63,11 @@ describe('auditWcagButtons', () => {
     expect(auditWcagButtons('<buttonGroup></buttonGroup>')).toEqual([]);
   });
 
+  it('does not start a match at a tag that only begins with button', () => {
+    const html = '<buttonGroup></buttonGroup><button type="button">OK</button>';
+    expect(auditWcagButtons(html)).toEqual([]);
+  });
+
   it('finds several buttons', () => {
     const html = '<button type="button"></button>\n<button type="button">OK</button>\n<button type="button"></button>';
     expect(auditWcagButtons(html).map((i) => i.line)).toEqual([1, 3]);
