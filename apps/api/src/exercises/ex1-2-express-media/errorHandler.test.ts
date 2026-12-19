@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { errorHandler } from './errorHandler.js';
 
-function buildApp(thrower: () => Promise<never>) {
+function buildApp(thrower: () => Promise<unknown>) {
   const app = express();
   app.get('/boom', async () => {
     await thrower();
