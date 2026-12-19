@@ -23,8 +23,12 @@ function createFakePusher() {
     }),
     unbind_all: vi.fn(),
   };
+  const subscribedNames: string[] = [];
   const pusher = {
-    subscribe: vi.fn((_name: string) => channel),
+    subscribe: vi.fn((name: string) => {
+      subscribedNames.push(name);
+      return channel;
+    }),
     unsubscribe: vi.fn(),
     disconnect: vi.fn(),
   } satisfies PusherLike;
