@@ -1,0 +1,8 @@
+db_url_with_password apps/api/src/exercises/ex1-2-express-media/errorHandler.test.ts 28
+hardcoded_secret apps/api/src/exercises/ex1-2-express-media/presign.test.ts 11
+hardcoded_secret apps/web/src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx 59
+hardcoded_secret apps/web/src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx 78
+hardcoded_secret apps/web/src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts 4
+hardcoded_secret apps/web/src/exercises/ex0-2-feed-delta/buildEvidenceForm.test.ts 49
+db_url_with_password packages/mcp-audit-server/src/exercises/ex2-1-mcp-server/README.md 11
+hardcoded_secret packages/mcp-audit-server/src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts 34
