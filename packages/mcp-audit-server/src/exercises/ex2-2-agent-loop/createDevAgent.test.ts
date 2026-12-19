@@ -1,4 +1,4 @@
-import { isStepCount, tool } from 'ai';
+import { tool } from 'ai';
 import type { ModelMessage, ToolApprovalResponse } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,6 @@ describe('createDevAgent', () => {
     const result = await agent.generate({ prompt: 'loop forever' });
     expect(result.steps).toHaveLength(MAX_AGENT_STEPS);
     expect(readFile).toHaveBeenCalledTimes(MAX_AGENT_STEPS);
-    expect(isStepCount).toBeTypeOf('function');
   });
 
   it('runs read only tools without asking for approval', async () => {
