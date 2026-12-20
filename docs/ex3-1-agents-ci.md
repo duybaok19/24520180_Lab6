@@ -17,7 +17,7 @@ Bước Playwright đã được gỡ cho tới khi có `@playwright/test` và t
 - `lint`: exit 0.
 - `test`: web 84 test, api 31 test, mcp 45 test, tất cả xanh.
 Log: `docs/evidence/root-ci-local.log`.
-Chưa có kết quả trên GitHub Actions thật vì repo chưa được push; sau khi push cần mở tab Actions để xác nhận.
+Trên GitHub Actions thật: workflow "Full-Stack CI Quality Pipeline" #1, commit `8ed4e90`, nhánh `main`, kết quả thành công (dấu xanh), chạy 47 giây (ảnh chụp tab Actions đính kèm trong báo cáo).
 
 ## Việc cần làm tay
 - Tạo repo GitHub và push.

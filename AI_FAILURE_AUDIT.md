@@ -65,7 +65,7 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - **(1) Prompt:** yêu cầu dựng khung repo ban đầu (đề có bước Playwright trong CI).
 - **(2) Output sai:** `ci.yml` có `npx playwright install` và `npm run e2e` (`playwright test`), nhưng không workspace nào có `@playwright/test`, nên job sẽ đỏ vì lỗi cấu hình.
 - **(3) Nguyên nhân gốc:** AI chép nguyên mẫu trong slide mà không kiểm tra phụ thuộc có tồn tại không; khi tạo khung chưa chạy CI thử.
-- **(4) Cách sửa:** `e98e355` bỏ các bước Playwright cho tới Sprint 3 (khi có test e2e và gói). Chạy `npm run typecheck && npm run lint && npm run test` ở gốc repo: cả ba exit 0 (`docs/evidence/root-ci-local.log`). Chưa kiểm chứng được trên GitHub Actions thật vì chưa push.
+- **(4) Cách sửa:** `e98e355` bỏ các bước Playwright cho tới Sprint 3 (khi có test e2e và gói). Chạy `npm run typecheck && npm run lint && npm run test` ở gốc repo: cả ba exit 0 (`docs/evidence/root-ci-local.log`). Đã kiểm chứng trên GitHub Actions thật: run #1 của commit `8ed4e90` xanh, 47 giây.
 
 ### 8. Số liệu mâu thuẫn trong slide và cách xử lý
 - **Ngày / Bài:** 2026-12-19, Exercise 1.2 và 2.2
