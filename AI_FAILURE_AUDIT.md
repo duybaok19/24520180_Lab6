@@ -71,7 +71,7 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - **Ngày / Bài:** 2026-12-19, Exercise 1.2 và 2.2
 - **(1) Prompt:** "đọc full và kỹ hết mọi thức trong file cho mình".
 - **(2) Output sai trong slide / mẫu:** Ex 2.2 ghi `isStepCount(20)` còn chỗ khác ghi 15; URL ký sẵn hạn ≤ 300 giây nhưng code mẫu 120 giây; index `{createdAt: -1}` khác với chữ `1`; kiểm tra 5MB chỉ ở body, không ràng buộc vào URL đã ký.
-- **(3) Nguyên nhân gốc:** tài liệu ghép từ nhiều phiên bản; code mẫu không khớp lời giải thích.
+- **(3) Nguyên nhân gốc:** tài liệu ghép từ nhiều phiên bản; code mẫu không khớp lời giải thích. Riêng con số 20: khi bỏ `stopWhen`, SDK `ai` 7.1.15 tự dùng mặc định `isStepCount(20)` (cảnh báo thật của SDK khi phá thử: "The tool loop stopped because it reached the default stopWhen condition, isStepCount(20)"; test 15 bước đỏ với `expected length 15 but got 20`). Nên slide ghi 20 là mặc định của SDK, còn 15 là giới hạn dự án đặt ra.
 - **(4) Cách sửa:** chọn giá trị chặt nhất và có test: 15 bước (`agentPolicy.test.ts`), 120 giây (`presign.test.ts`), index `-1` (`postModel.test.ts`), `ContentLength` + `ContentType` nằm trong chữ ký (`presign.test.ts`, phá thử đỏ). Tên API đã đối chiếu với `ai` 7.1.15 trong `node_modules`: `isStepCount` (và bí danh `stepCountIs`), `toolApproval`, `ToolLoopAgent` đều tồn tại; MCP v2 dùng `registerTool` với `z.object(...)`.
 
 ## Rủi ro còn mở (ghi lại cho trung thực)
