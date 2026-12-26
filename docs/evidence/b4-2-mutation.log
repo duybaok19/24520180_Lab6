@@ -1,0 +1,12 @@
+$ mutation: headers middleware not mounted
+       × sends the security headers on every route, including 401 and 404 answers 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)
+$ mutation: allowlist never applied
+       × applies the allowlist when configured: allowed origin passes, unknown preflight gets 403 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)
+$ mutation: allowlist mounted after the routes
+       × applies the allowlist when configured: allowed origin passes, unknown preflight gets 403 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)

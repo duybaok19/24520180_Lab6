@@ -37,6 +37,8 @@ async function main(): Promise<void> {
     sign,
     store: createMongoPostsStore(),
     cdnBaseUrl: requireEnv('CDN_BASE_URL'),
+    // CORS_ORIGINS: danh sách origin cách nhau bằng dấu phẩy, ví dụ https://app.example.com,http://localhost:5173
+    ...(process.env.CORS_ORIGINS ? { allowedOrigins: process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) } : {}),
   });
   const port = Number(process.env.PORT ?? 3000);
   app.listen(port, () => {
