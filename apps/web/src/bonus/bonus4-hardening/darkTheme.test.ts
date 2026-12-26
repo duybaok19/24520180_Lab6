@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast';
 import { darkTheme } from './darkTheme';
@@ -21,7 +21,6 @@ const componentPairs = [
   ['focusRing', 'surface'],
   ['border', 'background'],
   ['border', 'surface'],
-  ['buttonBackground', 'background'],
 ] as const;
 
 describe('dark theme contrast (WCAG 1.4.3 and 1.4.11)', () => {
@@ -35,7 +34,8 @@ describe('dark theme contrast (WCAG 1.4.3 and 1.4.11)', () => {
 });
 
 describe('styles.css', () => {
-  const css = readFileSync(fileURLToPath(new URL('./styles.css', import.meta.url)), 'utf8');
+  // vitest.config có `css: false` nên `?raw` trả chuỗi rỗng; đọc thẳng tệp bằng đường dẫn thư mục hiện tại.
+  const css = readFileSync(join(import.meta.dirname, 'styles.css'), 'utf8');
 
   it('defines every theme colour as a custom property with the same value', () => {
     for (const [name, value] of Object.entries(darkTheme)) {

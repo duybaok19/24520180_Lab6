@@ -15,6 +15,10 @@ describe('contrastRatio', () => {
     expect(contrastRatio('#767676', '#ffffff')).toBeCloseTo(4.54, 2);
   });
 
+  it('uses the gamma curve for mid-dark colours (#404040 on black is about 2.02)', () => {
+    expect(contrastRatio('#404040', '#000000')).toBeCloseTo(2.02, 1);
+  });
+
   it('accepts short hex and ignores case', () => {
     expect(contrastRatio('#FFF', '#000')).toBeCloseTo(21, 5);
   });
@@ -32,6 +36,6 @@ describe('meetsAA', () => {
 
   it('needs only 3 for large text and interface components', () => {
     expect(meetsAA('#777777', '#ffffff', 'large')).toBe(true);
-    expect(meetsAA('#949494', '#ffffff', 'large')).toBe(false);
+    expect(meetsAA('#aaaaaa', '#ffffff', 'large')).toBe(false);
   });
 });
