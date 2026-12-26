@@ -2,8 +2,9 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import mongoose from 'mongoose';
-import { createApp } from './exercises/ex1-2-express-media/app.js';
 import { createS3Signer } from './exercises/ex1-2-express-media/presign.js';
+import { createV2App } from './sprints/sprint-2-signed-upload/app.js';
+import { createMongoPostsStore } from './sprints/sprint-2-signed-upload/mongoPostsStore.js';
 
 // Giá trị thật chỉ đọc từ biến môi trường trên máy chạy server (xem .env.example).
 function requireEnv(name: string): string {
@@ -31,7 +32,12 @@ async function main(): Promise<void> {
   });
   const sign = createS3Signer({ client, bucket: requireEnv('R2_BUCKET') });
 
-  const app = createApp({ verifyToken, sign });
+  const app = createV2App({
+    verifyToken,
+    sign,
+    store: createMongoPostsStore(),
+    cdnBaseUrl: requireEnv('CDN_BASE_URL'),
+  });
   const port = Number(process.env.PORT ?? 3000);
   app.listen(port, () => {
     console.log(`API listening on port ${port}`);
