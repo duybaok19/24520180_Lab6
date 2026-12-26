@@ -9,13 +9,14 @@ Quy tắc cho mọi AI agent làm việc trong repo này (chuẩn AAIF).
 - Realtime: Pusher (nhớ `unbind_all` + `disconnect` khi unmount)
 - MCP: `@modelcontextprotocol/server` v2, `registerTool`, `zod/v4`
 - Test: Vitest + React Testing Library, Playwright (E2E)
+- Quan sát: `@sentry/react` (chỉ bật khi có `VITE_SENTRY_DSN`)
 
 ## Lệnh
 - Cài đặt: `npm ci`
 - Kiểm tra kiểu: `npm run typecheck` (`tsc --noEmit`, 0 lỗi)
 - Lint: `npm run lint`
 - Unit test: `npm run test`
-- E2E: `npm run e2e` (chưa dùng trong CI cho tới khi cài `@playwright/test`)
+- E2E: `npm run e2e` (Playwright, chạy trong CI; cần `npx playwright install chromium` lần đầu, hoặc `PW_CHANNEL=chrome` để dùng Chrome cài sẵn)
 
 ## Quy trình bắt buộc cho mỗi sub-task
 1. Contract (README ngắn) -> 2. Viết test, thấy test ĐỎ đúng lý do -> 3. Viết code tối thiểu cho test XANH -> 4. Refactor.

@@ -15,6 +15,16 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 | 6 | Ex 2.1 | Test chống path traversal chỉ thử tệp không tồn tại | Phá thử, mutant sống sót | `05c0050` |
 | 7 | Ex 3.1 | `ci.yml` gọi Playwright khi chưa cài gói | Chạy lại đúng lệnh CI cục bộ | `e98e355` |
 | 8 | Slide | Số liệu mâu thuẫn trong slide (15/20 bước, 120/300 giây, index `1`/`-1`) | Đọc kỹ và đối chiếu SDK thật | `agentPolicy.ts`, `presign.ts`, `postModel.ts` |
+| 9 | Sprint 1 | `new FormData(form)` trong jsdom trả `File` rỗng, form báo lỗi sai | Test đỏ khi chạy thật | `644c472`, `290c0a1` |
+| 10 | Sprint 2 | `z.base64().max(44)` cho phép 33 byte, vượt giới hạn 32 byte | Phá thử, test biên | `bbdae58`, `c25bd12` |
+| 11 | Sprint 2 | Vitest không kiểm tra kiểu: `SignInput` bắt buộc `head` mà test vẫn xanh | `npm run typecheck` | `fd5839f` |
+| 12 | Sprint 2 | Lỗi body-parser (400/413) bị middleware đổi thành 500 | Test supertest | `0472b33`, `a73423e` |
+| 13 | Sprint 2, HW2 | Test yếu: mutant sống sót (hằng số content type, gộp hunk, khóa có dấu nháy, đường dẫn ra ngoài root toàn dùng tệp không tồn tại) | Phá thử | `8dedd90`, `919199d`, `236ab3f`, `fbce318` |
+| 14 | Sprint 3 | Slide dùng `page.accessibility.snapshot()` đã bị gỡ khỏi Playwright | Đối chiếu `node_modules` | `26bab00` |
+| 15 | Sprint 3 | `*.log` trong `.gitignore` khiến 101 log bằng chứng chưa từng được commit | `git ls-files` | `b93f3c8` |
+| 16 | Sprint 1, HW3 | Thẻ story: tên trợ năng thiếu chữ "Đã xác minh", chữ dính liền, nút cao 21px (test đơn vị vẫn xanh) | Lighthouse thật | `d580df2`, `9951049`, `556115d`, `d155284` |
+| 17 | HW3 | Slide đo CLS bằng đơn vị `millisecond`; typings Sentry v11 không còn `sendDefaultPii` | Đọc typings, `typecheck` | `7d12723` |
+| 18 | HW3 | Bảng xếp hạng: test hiệu số bàn thắng không phân biệt được với số bàn thắng; guard dư thừa | Phá thử | `3946a18` |
 
 ## Chi tiết
 
@@ -74,10 +84,85 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - **(3) Nguyên nhân gốc:** tài liệu ghép từ nhiều phiên bản; code mẫu không khớp lời giải thích. Riêng con số 20: khi bỏ `stopWhen`, SDK `ai` 7.1.15 tự dùng mặc định `isStepCount(20)` (cảnh báo thật của SDK khi phá thử: "The tool loop stopped because it reached the default stopWhen condition, isStepCount(20)"; test 15 bước đỏ với `expected length 15 but got 20`). Nên slide ghi 20 là mặc định của SDK, còn 15 là giới hạn dự án đặt ra.
 - **(4) Cách sửa:** chọn giá trị chặt nhất và có test: 15 bước (`agentPolicy.test.ts`), 120 giây (`presign.test.ts`), index `-1` (`postModel.test.ts`), `ContentLength` + `ContentType` nằm trong chữ ký (`presign.test.ts`, phá thử đỏ). Tên API đã đối chiếu với `ai` 7.1.15 trong `node_modules`: `isStepCount` (và bí danh `stepCountIs`), `toolApproval`, `ToolLoopAgent` đều tồn tại; MCP v2 dùng `registerTool` với `z.object(...)`.
 
+### 9. `new FormData(form)` trong jsdom trả File rỗng
+- **Ngày / Bài:** 2026-12-26, Sprint 1 (`EvidenceUploadForm`)
+- **(1) Prompt:** hợp đồng Sprint 1 "form nhận ảnh và chú thích, gọi `onSubmit` với tệp đã chọn".
+- **(2) Output sai:** code đầu đọc tệp bằng `new FormData(form)`; test chọn ảnh nhưng `onSubmit` nhận `File` rỗng.
+- **(3) Nguyên nhân gốc:** jsdom dựng `FormData` từ form không giữ nội dung `File` đã gán bằng `userEvent.upload`. AI suy từ hành vi trình duyệt thật mà không thử trong môi trường test.
+- **(4) Cách sửa đã kiểm chứng:** đọc thẳng `form.elements` và `input.files` (`290c0a1`, test đỏ ở `644c472`). Phá thử: quay lại `FormData` thì test đỏ.
+
+### 10. Giới hạn 32 byte của `head` bị vượt
+- **Ngày / Bài:** 2026-12-26, Sprint 2 (kiểm tra magic byte)
+- **(1) Prompt:** hợp đồng Sprint 2 "client gửi tối đa 32 byte đầu tệp dạng base64".
+- **(2) Output sai:** `head: z.base64().min(4).max(44)`. 44 ký tự base64 giải mã ra tới 33 byte nên chấp nhận 33 byte.
+- **(3) Nguyên nhân gốc:** AI đếm độ dài chuỗi thay vì độ dài sau giải mã, và chưa có test ở biên 32/33 byte.
+- **(4) Cách sửa đã kiểm chứng:** thêm test biên 32 và 33 byte (`bbdae58`) và `.refine` kiểm tra độ dài sau giải mã (`c25bd12`). Hạn chế còn lại: máy khách độc hại có thể gửi `head` giả, nên đây là lớp kiểm tra kèm theo giới hạn kích thước và URL ký ngắn hạn, không thay thế quét phía bucket.
+
+### 11. Vitest xanh nhưng `typecheck` đỏ
+- **Ngày / Bài:** 2026-12-26, Sprint 2 (`presign.ts`)
+- **(1) Prompt:** thêm `head` vào `SignRequest`.
+- **(2) Output sai:** kiểu `SignInput` kế thừa `SignRequest` nên bắt buộc có `head`, trong khi bộ ký URL không cần `head`. Mọi test Vitest vẫn xanh.
+- **(3) Nguyên nhân gốc:** Vitest chỉ xóa kiểu khi chạy, không kiểm tra kiểu.
+- **(4) Cách sửa đã kiểm chứng:** `SignInput = Omit<SignRequest, 'head'> & { key }` (`fd5839f`). Bài học: luôn chạy `typecheck` cùng `test`.
+
+### 12. Lỗi 400/413 của body-parser biến thành 500
+- **Ngày / Bài:** 2026-12-26, Sprint 2 (middleware lỗi)
+- **(1) Prompt:** hợp đồng "body quá lớn trả 413, JSON hỏng trả 400".
+- **(2) Output sai:** `errorHandler` đổi mọi lỗi không phải `ZodError` thành 500.
+- **(3) Nguyên nhân gốc:** lỗi từ `express.json()` mang `status` 4xx nhưng middleware không đọc.
+- **(4) Cách sửa đã kiểm chứng:** giữ lại 4xx và trả `{ error: 'bad_request' }` (`a73423e`, test đỏ ở `0472b33`).
+
+### 13. Mutant sống sót cho thấy test yếu (nhiều chỗ)
+- **Ngày / Bài:** 2026-12-26, Sprint 2 và Homework 2, 3
+- **(1) Prompt:** hợp đồng từng sub-task, kèm yêu cầu phá thử.
+- **(2) Output sai:** (a) `uploadEvidence` cứng `image/png` mà mọi test dùng PNG; (b) `proposeA11yPatch` không có test gộp hai hunk gần nhau; (c) test chưa phủ dạng khóa có dấu nháy trong cây trợ năng; (d) `propose_a11y_patch` thay `resolveInside` bằng `join` mà test vẫn xanh vì các tệp "ngoài root" đều không tồn tại.
+- **(3) Nguyên nhân gốc:** AI viết test cho đường chính, không hỏi "đột biến nào sẽ lọt qua".
+- **(4) Cách sửa đã kiểm chứng:** thêm test JPEG (`8dedd90`), gộp hunk (`919199d`), khóa có dấu nháy (`236ab3f`), tệp có thật nằm ngoài root cho cả đường tương đối và tuyệt đối (`fbce318`). Mỗi trường hợp có log phá thử trong `docs/evidence`.
+
+### 14. Slide dùng API Playwright đã bị gỡ
+- **Ngày / Bài:** 2026-12-26, Sprint 3
+- **(1) Prompt:** "chụp snapshot trợ năng bằng `page.accessibility.snapshot()`" (theo slide).
+- **(2) Output sai:** hàm này không còn trong Playwright 1.66.
+- **(3) Nguyên nhân gốc:** slide lấy từ tài liệu cũ. Tên khóa YAML có dấu `: ` còn cần viết dạng nháy đơn.
+- **(4) Cách sửa đã kiểm chứng:** dùng `locator.ariaSnapshot()` và `toMatchAriaSnapshot` (`26bab00`), chạy được trên Chrome thật (`docs/evidence/s3-6-playwright-chrome.log`).
+
+### 15. Log bằng chứng chưa từng được commit
+- **Ngày / Bài:** 2026-12-26, Sprint 3 (kiểm tra lại bằng chứng)
+- **(1) Prompt:** "kiểm tra bằng chứng đã đủ chưa".
+- **(2) Output sai:** `.gitignore` có `*.log`, nên 101 log phá thử viết trước đó chưa hề vào git.
+- **(3) Nguyên nhân gốc:** AI chỉ kiểm tra tệp tồn tại trên đĩa, không kiểm tra `git ls-files`.
+- **(4) Cách sửa đã kiểm chứng:** `git add -f docs/evidence` sau khi quét không có bí mật hay đường dẫn thật (`b93f3c8`).
+
+### 16. Lighthouse tìm ra lỗi trợ năng mà test đơn vị bỏ sót
+- **Ngày / Bài:** 2026-12-26, Homework 3 (thẻ story của Sprint 1)
+- **(1) Prompt:** hợp đồng `StoriesStrip`: "nút thật, có tên trợ năng".
+- **(2) Output sai:** `aria-label` không có chữ "Đã xác minh" đang hiển thị (vi phạm WCAG 2.5.3), nhãn dính liền tiêu đề, nút cao 21px (WCAG 2.5.8). Điểm trợ năng 95 và 96, kèm kiểm tra `label-content-name-mismatch` và `target-size` đỏ.
+- **(3) Nguyên nhân gốc:** test chỉ kiểm tra "có tên", không kiểm tra tên chứa đúng chữ hiển thị và không đo kích thước.
+- **(4) Cách sửa đã kiểm chứng:** test đỏ trước (`d580df2`, `556115d`), rồi tên có nhãn, khoảng trắng và `minHeight: 32px` (`9951049`, `d155284`) cộng test Playwright đo chiều cao (`54c14e1`). Lighthouse sau sửa: trợ năng 100 ở mọi route đã đo (`docs/evidence/h3-7-lighthouse-local.log`, bản build cục bộ, chưa phải URL triển khai).
+
+### 17. Slide Sentry sai đơn vị CLS, typings không có `sendDefaultPii`
+- **Ngày / Bài:** 2026-12-26, Homework 3
+- **(1) Prompt:** "ghi LCP, INP, CLS bằng `Sentry.setMeasurement(name, value, 'millisecond')`" (theo slide).
+- **(2) Output sai:** CLS là điểm số không đơn vị nên không thể là mili giây. AI cũng thêm `sendDefaultPii: false` mà `@sentry/react` v11 không còn tùy chọn này.
+- **(3) Nguyên nhân gốc:** sao chép slide mà không đối chiếu quy ước của từng chỉ số và typings thật.
+- **(4) Cách sửa đã kiểm chứng:** CLS dùng đơn vị `none`, các chỉ số còn lại `millisecond`, test riêng cho CLS; `typecheck` bắt `sendDefaultPii` nên đã bỏ (`7d12723`).
+
+### 18. Test bảng xếp hạng không phân biệt hiệu số và bàn thắng
+- **Ngày / Bài:** 2026-12-26, Homework 3
+- **(1) Prompt:** hợp đồng `buildTable`: xếp theo điểm, hiệu số, bàn thắng, tên.
+- **(2) Output sai:** xóa bước so sánh hiệu số mà test vẫn xanh vì dữ liệu mẫu có cùng thứ tự theo cả hai tiêu chí. Ngoài ra guard `length < 2` trong `relegationGap` là mã chết (đột biến tương đương).
+- **(3) Nguyên nhân gốc:** dữ liệu test không tách được hai tiêu chí.
+- **(4) Cách sửa đã kiểm chứng:** đội A ghi nhiều bàn hơn nhưng hiệu số kém hơn, nên bỏ hiệu số là test đỏ; guard dư thừa bị xóa (`3946a18`).
+
 ## Rủi ro còn mở (ghi lại cho trung thực)
 - Mongoose 8 (đề yêu cầu) kéo `mongodb` driver có 2 cảnh báo mức critical trong `npm audit`; bản vá nằm ở Mongoose 9 (thay đổi lớn). Chưa nâng cấp, cần quyết định của người dùng.
 - Bộ quét `check_env_leaks` chạy trên chính repo báo 8 kết quả, tất cả là dữ liệu giả trong test hoặc tài liệu (`docs/evidence/mcp-dogfood-findings.txt`): đây là báo động giả, không phải rò rỉ thật.
-- Phần Sprint và Homework chưa làm.
+- `mongoPostsStore.ts` là lớp mỏng nối Mongoose, chưa có test tự động (cần MongoDB thật).
+- Kiểm tra magic byte dựa vào `head` do client gửi; client độc hại có thể gửi giả. Chỉ là một lớp, cùng với giới hạn kích thước và URL ký ngắn hạn.
+- Index `Post` giữ `createdAt: -1` (slide HW1 ghi `1`): đúng cho truy vấn "mới nhất trước".
+- CI có thêm Playwright nhưng chưa chạy trên GitHub; trình duyệt tải về bị chặn trong môi trường làm bài nên e2e và Lighthouse được chạy bằng Google Chrome cài sẵn.
+- Triển khai trực tuyến, DSN Sentry thật và Lighthouse trên URL thật do sinh viên làm trên tài khoản của mình (điểm 100 ở trên là bản build cục bộ).
+- Ảnh mẫu dùng host hư cấu `cdn.example.com` nên Lighthouse báo `errors-in-console` (ảnh không tải được).
 
 ## Quy tắc rút ra
 1. Test xanh chưa đủ: luôn phá thử code (mutation) và xem test đỏ, nếu mutant sống thì test yếu.
@@ -85,3 +170,6 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 3. Đối chiếu tên API với `node_modules` thật thay vì tin slide hoặc trí nhớ của AI.
 4. Cấu hình CI chỉ được gọi những gì repo đã cài.
 5. Mọi tool đọc hệ thống tệp phải có test dùng tệp thật nằm ngoài vùng cho phép.
+6. Test đơn vị không thay thế Lighthouse và trình duyệt thật: phải chạy cả hai.
+7. Mỗi test phải có đột biến khiến nó đỏ; dữ liệu test phải tách được từng tiêu chí.
+8. Kiểm tra bằng chứng bằng `git ls-files`, không chỉ bằng việc tệp có trên đĩa.
