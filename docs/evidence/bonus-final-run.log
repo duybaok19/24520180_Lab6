@@ -1,0 +1,45 @@
+# Bonus final run on a clean checkout (npm ci), Chrome stable via PW_CHANNEL=chrome
+## npm run e2e
+  ✓   1 [chromium] › tests/e2e/feed-a11y.spec.ts:18:1 › page has no console errors or warnings while loading (845ms)
+  ✓   2 [chromium] › tests/e2e/feed-a11y.spec.ts:29:1 › aria snapshot lists the landmarks and the headings in order (699ms)
+  ✓   3 [chromium] › tests/e2e/feed-a11y.spec.ts:41:1 › stories are real buttons with accessible names and a text badge for verified ones (657ms)
+  ✓   4 [chromium] › tests/e2e/feed-a11y.spec.ts:53:1 › every button on the page has a non-empty accessible name (674ms)
+  ✓   5 [chromium] › tests/e2e/feed-a11y.spec.ts:61:1 › each post card exposes Like and Verify as toggle buttons and Share as a plain button (671ms)
+  ✓   6 [chromium] › tests/e2e/feed-a11y.spec.ts:73:1 › form fields are reachable by their labels and errors are announced (734ms)
+  ✓   7 [chromium] › tests/e2e/feed-a11y.spec.ts:82:1 › the first Tab stops on a story button (663ms)
+  ✓   8 [chromium] › tests/e2e/hardening.spec.ts:26:5 › feed page hardening › every interactive element is at least 44x44 CSS px (632ms)
+  ✓   9 [chromium] › tests/e2e/hardening.spec.ts:37:5 › feed page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (654ms)
+  ✓  10 [chromium] › tests/e2e/hardening.spec.ts:50:5 › feed page hardening › there is no keyboard trap: Tab visits every control once and Shift+Tab walks back (994ms)
+  ✓  11 [chromium] › tests/e2e/hardening.spec.ts:81:5 › feed page hardening › the page uses the dark theme colours (627ms)
+  ✓  12 [chromium] › tests/e2e/hardening.spec.ts:26:5 › tracker page hardening › every interactive element is at least 44x44 CSS px (597ms)
+  ✓  13 [chromium] › tests/e2e/hardening.spec.ts:37:5 › tracker page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (563ms)
+  ✓  14 [chromium] › tests/e2e/hardening.spec.ts:50:5 › tracker page hardening › there is no keyboard trap: Tab visits every control once and Shift+Tab walks back (616ms)
+  ✓  15 [chromium] › tests/e2e/hardening.spec.ts:81:5 › tracker page hardening › the page uses the dark theme colours (572ms)
+  ✓  16 [chromium] › tests/e2e/offline-queue.spec.ts:85:3 › offline queue with real IndexedDB › queues while offline, shows the badge, and sends once when the network is back (911ms)
+  ✓  17 [chromium] › tests/e2e/offline-queue.spec.ts:106:3 › offline queue with real IndexedDB › keeps the queued item across a page reload and sends it afterwards with the same clientRequestId (1.4s)
+  ✓  18 [chromium] › tests/e2e/perf-trace.spec.ts:35:1 › feed page stays within the CI web-vitals budget and records a trace (1.1s)
+  ✓  19 [chromium] › tests/e2e/streak-tracker.spec.ts:20:3 › streak edge cases › three losses in a row after a draw: current streak is 3 (652ms)
+  ✓  20 [chromium] › tests/e2e/streak-tracker.spec.ts:27:3 › streak edge cases › a draw in the middle splits the run: current 2, longest 3 (682ms)
+  ✓  21 [chromium] › tests/e2e/streak-tracker.spec.ts:34:3 › streak edge cases › a win after the losses resets the current streak to 0 (639ms)
+  ✓  22 [chromium] › tests/e2e/streak-tracker.spec.ts:41:3 › streak edge cases › before any match is played the page says so instead of showing 0 (593ms)
+  ✓  23 [chromium] › tests/e2e/streak-tracker.spec.ts:46:3 › streak edge cases › an unknown scenario falls back to the default data (650ms)
+  ✓  24 [chromium] › tests/e2e/streak-tracker.spec.ts:53:3 › standings › shows the gap to the second club from the bottom (613ms)
+  ✓  25 [chromium] › tests/e2e/streak-tracker.spec.ts:58:3 › standings › the table is named and exactly one row is marked as the current club (664ms)
+  ✓  26 [chromium] › tests/e2e/streak-tracker.spec.ts:67:3 › accessibility › page has one h1, no console problems, and a stable aria snapshot (602ms)
+  ✓  27 [chromium] › tests/e2e/streak-tracker.spec.ts:86:3 › accessibility › a fan reaction can be opened with the keyboard and is announced (659ms)
+  ✓  28 [chromium] › tests/e2e/streak-tracker.spec.ts:96:1 › every button is at least 44x44 (WCAG 2.5.5 / EAA) (682ms)
+  28 passed (21.5s)
+
+## E2E_PREVIEW=1 (production build) perf-trace
+  ✓  1 [chromium] › tests/e2e/perf-trace.spec.ts:35:1 › feed page stays within the CI web-vitals budget and records a trace (1.0s)
+  1 passed (7.9s)
+
+## npm run typecheck / lint / test
+typecheck exit=0
+lint exit=0
+ Test Files  17 passed (17)
+      Tests  153 passed (153)
+ Test Files  38 passed (38)
+      Tests  345 passed (345)
+ Test Files  21 passed (21)
+      Tests  213 passed | 1 skipped (214)
