@@ -1,0 +1,50 @@
+$ npm run test -w @lab6/web -- src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx
+
+> @lab6/web@0.1.0 test
+> vitest run src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/web
+
+ ❯ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx (6 tests | 1 failed) 105ms
+   ❯ EvidencePostCard (6)
+     ✓ shows author, caption and an image whose alt text is the caption 52ms
+     ✓ has Like, Verify and Share as real buttons that name the post 5ms
+     ✓ toggles aria-pressed on Like independently of Verify 31ms
+     ✓ calls onShare with the post and does not use aria-pressed for the share action 8ms
+     × shows a busy state and blocks sharing while the post is still being uploaded 5ms
+     ✓ is not busy by default 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx > EvidencePostCard > shows a busy state and blocks sharing while the post is still being uploaded
+Error: expect(element).toHaveAttribute("aria-busy", "true") // element.getAttribute("aria-busy") === "true"
+
+Expected the element to have attribute:
+  aria-busy="true"
+Received:
+  null
+ ❯ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx:56:41
+     54|     const onShare = vi.fn();
+     55|     render(<EvidencePostCard post={post} pending onShare={onShare} />);
+     56|     expect(screen.getByRole('article')).toHaveAttribute('aria-busy', '…
+       |                                         ^
+     57|     expect(screen.getByText('Đang đăng')).toBeInTheDocument();
+     58|     const share = screen.getByRole('button', { name: /^Chia sẻ/ });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  14:37:59
+   Duration  507ms (environment 53%, tests 24%, import 9%, setup 8%, transform 6%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <home>/work/lab6/apps/web
+npm error workspace @lab6/web@0.1.0
+npm error location <home>/work/lab6/apps/web
+npm error command failed
+npm error command sh -c vitest run src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx
+[exit 1]

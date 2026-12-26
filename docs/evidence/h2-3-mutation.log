@@ -1,0 +1,28 @@
+$ mutation 1: apply flag ignored (always writes)
+       × is a dry run by default: returns the diff and leaves the file alone 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 19 passed (20)
+$ mutation 2: host check by substring
+       × refuses http://localhost.evil.com/ and never opens a browser 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 19 passed (20)
+$ mutation 3: credentials allowed in the url
+       × refuses http://user:pw@localhost:5173/ and never opens a browser 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 19 passed (20)
+$ mutation 4: env file check removed
+      Tests  20 passed (20)
+$ mutation 5: browser error text leaks to the model
+       × returns isError with a short message when the browser step fails 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 19 passed (20)
+$ mutation 4 (again, after adding the .env.html case): env file check removed
+       × refuses env files and unsupported extensions, and reports a missing file 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 19 passed (20)
+$ mutation 6: path may leave the repository root
+      Tests  20 passed (20)
+$ mutation 6 (again, with a real outside file): path may leave the repository root
+       × never touches a real file outside the root, by relative or absolute path 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 20 passed (21)

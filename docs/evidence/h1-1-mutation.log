@@ -1,0 +1,13 @@
+$ mutation 1: confirmed does not check for the real post (duplicates)
+     × only drops the pending post when the real one already arrived through pusher 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+$ mutation 2: confirmed moves the real post to the top instead of replacing in place
+     × replaces the pending post in place when the real post is confirmed 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+$ mutation 3: received ignores existing ids no more
+     × ignores a received post whose _id is already there 4ms
+     × does not show a post twice when pusher delivers it after the confirmation 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 7 passed (9)

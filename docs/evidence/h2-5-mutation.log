@@ -1,0 +1,8 @@
+$ mutation 1: close only on success
+     × closes the browser even when navigation fails, and rethrows 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed (3)
+$ mutation 2: browser launched once and reused
+     × launches a fresh browser for every call so one audit cannot leak into the next 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed (3)

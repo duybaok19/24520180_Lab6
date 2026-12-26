@@ -1,0 +1,14 @@
+$ PW_CHANNEL=chrome npm run test -w @lab6/mcp-audit-server -- src/homework/hw2-mcp-dev-agent/realBrowser.integration.test.ts   (cloud container, system Google Chrome)
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run src/homework/hw2-mcp-dev-agent/realBrowser.integration.test.ts
+
+
+ RUN  v5.1.2 <repo>/packages/mcp-audit-server
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:47:30
+   Duration  1.86s (tests 90%, import 8%, transform 2%)
+

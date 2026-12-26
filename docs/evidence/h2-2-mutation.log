@@ -1,0 +1,31 @@
+$ mutation 1: nested divs not counted (first closing tag wins)
+     × pairs the right closing tag when divs are nested 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 7 passed (8)
+$ mutation 2: braces ignored when looking for the end of the open tag
+     × turns a clickable div into a button and keeps its other attributes 4ms
+     × writes a unified diff with context lines 1ms
+     × pairs the right closing tag when divs are nested 1ms
+     × patches every clickable div in the file 1ms
+     × keeps unchanged lines far apart in separate hunks 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 3 passed (8)
+$ mutation 3: role attribute no longer protects a div
+0
+     × leaves divs without onClick, with a role, or self closing untouched 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 7 passed (8)
+$ mutation 4: no context merge (every change is its own hunk)
+      Tests  8 passed (8)
+$ mutation 5: closing tag not replaced
+     × turns a clickable div into a button and keeps its other attributes 4ms
+     × writes a unified diff with context lines 1ms
+     × pairs the right closing tag when divs are nested 1ms
+     × handles an arrow function with a greater-than sign inside the attribute 1ms
+     × patches every clickable div in the file 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 3 passed (8)
+$ mutation 4 (again, after adding the merge test): no context merge
+     × merges two nearby changes into one hunk with correct counts 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)

@@ -1,0 +1,38 @@
+$ npm run test -w @lab6/api -- src/homework/hw1-media-api/legacyDebt.test.ts
+
+> @lab6/api@0.1.0 test
+> vitest run src/homework/hw1-media-api/legacyDebt.test.ts
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ❯ src/homework/hw1-media-api/legacyDebt.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/homework/hw1-media-api/legacyDebt.test.ts [ src/homework/hw1-media-api/legacyDebt.test.ts ]
+Error: Cannot find module './legacyDebt.js' imported from <home>/work/lab6/apps/api/src/homework/hw1-media-api/legacyDebt.test.ts
+ ❯ src/homework/hw1-media-api/legacyDebt.test.ts:5:1
+      3| import { fileURLToPath } from 'node:url';
+      4| import { describe, expect, it } from 'vitest';
+      5| import { findLegacyDebt } from './legacyDebt.js';
+       | ^
+      6|
+      7| const file = (path: string, text: string) => ({ path, text });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:39:41
+   Duration  96ms (worker 97%, environment 3%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <home>/work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <home>/work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run src/homework/hw1-media-api/legacyDebt.test.ts
+[exit 1]

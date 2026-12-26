@@ -1,0 +1,15 @@
+$ mutation 1: patch tool listed as read only
+     × does not run propose_a11y_patch until a human approves it 14ms
+     × never runs the patch tool after a denial 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)
+$ mutation 2: audit tool no longer automatic
+     × runs scan_env_secrets and audit_wcag_route without asking 21ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 3: every tool automatic
+     × does not run propose_a11y_patch until a human approves it 14ms
+     × also asks before running a tool it has never heard of 6ms
+     × never runs the patch tool after a denial 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 3 passed (6)

@@ -1,0 +1,20 @@
+$ mutation 1: plant a legacy import in apps/web/src
+     × has no legacy debt in source code or package.json files 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { rule: 'grid-storage', …(2) } ] to deeply equal []
++     "path": "apps/web/src/zz_planted.ts",
++     "rule": "grid-storage",
+      Tests  1 failed | 6 passed (7)
+$ mutation 2: plant a heroku url in apps/api/src
+     × has no legacy debt in source code or package.json files 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { rule: 'heroku', …(2) } ] to deeply equal []
++     "path": "apps/api/src/zz_planted.ts",
++     "rule": "heroku",
+      Tests  1 failed | 6 passed (7)
+$ mutation 3: plant useNewUrlParser
+     × has no legacy debt in source code or package.json files 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++     "path": "apps/api/src/zz_planted.ts",
++     "rule": "legacy-mongoose-flags",
+      Tests  1 failed | 6 passed (7)

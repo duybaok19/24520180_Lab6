@@ -1,0 +1,4 @@
+$ mutation: share button not disabled while pending
+     × shows a busy state and blocks sharing while the post is still being uploaded 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)

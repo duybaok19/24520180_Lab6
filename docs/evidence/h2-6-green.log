@@ -1,0 +1,18 @@
+$ npm run test -w @lab6/mcp-audit-server -- src/homework/hw2-mcp-dev-agent/devAgentServer.stdio.test.ts
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run src/homework/hw2-mcp-dev-agent/devAgentServer.stdio.test.ts
+
+
+ RUN  v5.1.2 <home>/work/lab6/packages/mcp-audit-server
+
+ ✓ src/homework/hw2-mcp-dev-agent/devAgentServer.stdio.test.ts (1 test) 412ms
+   ✓ stdio entry src/dev-agent-server.ts (1)
+     ✓ keeps stdout for JSON-RPC only, logs to stderr, and lists the three tools 411ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:46:25
+   Duration  489ms (tests 95%, transform 3%, import 1%)
+
+[exit 0]

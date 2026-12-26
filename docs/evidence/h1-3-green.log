@@ -1,0 +1,25 @@
+$ npm run test -w @lab6/web -- src/sprints/sprint-1-evidence-feed
+
+> @lab6/web@0.1.0 test
+> vitest run src/sprints/sprint-1-evidence-feed
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/web
+
+ ✓ src/sprints/sprint-1-evidence-feed/FeedDemo.test.tsx (3 tests) 110ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx (6 tests) 151ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidenceUploadForm.test.tsx (5 tests) 261ms
+ ✓ src/sprints/sprint-1-evidence-feed/StoriesStrip.test.tsx (4 tests) 83ms
+ ✓ src/sprints/sprint-1-evidence-feed/usePusherDelta.test.ts (4 tests) 19ms
+ ✓ src/sprints/sprint-1-evidence-feed/PostStream.test.tsx (3 tests) 78ms
+ ✓ src/sprints/sprint-1-evidence-feed/types.test.ts (5 tests) 3ms
+
+ Test Files  7 passed (7)
+      Tests  30 passed (30)
+   Start at  14:38:00
+   Duration  1.55s (environment 55%, tests 20%, setup 11%, import 9%, transform 4%, worker 1%)
+
+    Isolate  7 workers spawned · ~337ms startup each (spawn + environment, per file)
+             at least ~449ms faster with isolate: false — reuses workers across files instead of one per file
+
+[exit 0]

@@ -1,0 +1,8 @@
+$ mutation 1: api url accepts any string
+     × returns null when the api url is not http or https 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)
+$ mutation 2: spaces count as a value
+     × returns null when a variable is empty or only spaces 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)

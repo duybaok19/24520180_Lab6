@@ -1,0 +1,12 @@
+$ mutation 1: no ok check
+     × throws on a non-ok status instead of parsing the error body as posts 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 2: skip schema validation
+     × drops invalid items but keeps the valid ones 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 3: signal not passed
+     × passes the abort signal to fetch 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)

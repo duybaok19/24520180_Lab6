@@ -1,0 +1,122 @@
+$ sh -c npm run typecheck && npm run lint && npm run test
+
+> 24520180-lab6@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/mcp-audit-server@0.1.0 typecheck
+> tsc --noEmit
+
+
+> 24520180-lab6@0.1.0 lint
+> npm run lint --workspaces --if-present
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+
+> @lab6/web@0.1.0 lint
+> eslint .
+
+
+> @lab6/mcp-audit-server@0.1.0 lint
+> eslint .
+
+
+> 24520180-lab6@0.1.0 test
+> npm run test --workspaces --if-present
+
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ✓ src/homework/hw1-media-api/legacyDebt.test.ts (7 tests) 11ms
+ ✓ src/sprints/sprint-2-signed-upload/postsRouter.test.ts (7 tests) 48ms
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (10 tests) 54ms
+ ✓ src/sprints/sprint-2-signed-upload/app.test.ts (4 tests) 36ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (4 tests) 40ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 37ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 17ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (7 tests) 6ms
+ ✓ src/exercises/ex1-2-express-media/postModel.test.ts (5 tests) 7ms
+ ✓ src/sprints/sprint-2-signed-upload/sniffImageType.test.ts (7 tests) 3ms
+
+ Test Files  10 passed (10)
+      Tests  61 passed (61)
+   Start at  14:41:18
+   Duration  718ms (import 73%, tests 19%, transform 6%, worker 2%)
+
+
+> @lab6/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/web
+
+ ✓ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx (6 tests) 161ms
+ ✓ src/homework/hw1-media-social/RealApp.test.tsx (6 tests) 218ms
+ ✓ src/homework/hw1-media-social/FeedApp.test.tsx (6 tests) 419ms
+ ✓ src/homework/hw1-media-social/useLiveFeed.test.ts (6 tests) 24ms
+ ✓ src/homework/hw1-media-social/fetchPosts.test.ts (6 tests) 7ms
+ ✓ src/homework/hw1-media-social/feedReducer.test.ts (9 tests) 6ms
+ ✓ src/homework/hw1-media-social/readPublicConfig.test.ts (5 tests) 5ms
+ ✓ src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx (12 tests) 443ms
+ ✓ src/sprints/sprint-2-media-upload/ImageUpload.test.tsx (7 tests) 392ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidenceUploadForm.test.tsx (5 tests) 272ms
+ ✓ src/exercises/ex0-2-feed-delta/PostList.test.tsx (10 tests) 165ms
+ ✓ src/sprints/sprint-1-evidence-feed/FeedDemo.test.tsx (3 tests) 107ms
+ ✓ src/sprints/sprint-1-evidence-feed/StoriesStrip.test.tsx (4 tests) 87ms
+ ✓ src/sprints/sprint-1-evidence-feed/PostStream.test.tsx (3 tests) 103ms
+ ✓ src/exercises/ex0-2-feed-delta/useSocialFeed.test.ts (8 tests) 31ms
+ ✓ src/exercises/ex0-1-react19-auth/mountApp.test.tsx (5 tests) 30ms
+ ✓ src/exercises/ex0-1-react19-auth/useAuthUser.test.ts (7 tests) 25ms
+ ✓ src/sprints/sprint-1-evidence-feed/usePusherDelta.test.ts (4 tests) 21ms
+ ✓ src/sprints/sprint-2-media-upload/uploadEvidence.test.ts (10 tests) 20ms
+ ✓ src/exercises/ex0-2-feed-delta/buildEvidenceForm.test.ts (11 tests) 11ms
+ ✓ src/types/post.test.ts (13 tests) 8ms
+ ✓ src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts (11 tests) 7ms
+ ✓ src/sprints/sprint-2-media-upload/putFileXhr.test.ts (5 tests) 4ms
+ ✓ src/sprints/sprint-1-evidence-feed/types.test.ts (5 tests) 4ms
+ ✓ src/exercises/ex0-2-feed-delta/mergePost.test.ts (7 tests) 4ms
+
+ Test Files  25 passed (25)
+      Tests  174 passed (174)
+   Start at  14:41:19
+   Duration  5.47s (environment 59%, tests 18%, setup 11%, import 9%, transform 2%, worker 1%)
+
+Environment  jsdom was created 25 times · 8.46s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/packages/mcp-audit-server
+
+ ✓ src/exercises/ex2-1-mcp-server/collectFiles.test.ts (5 tests) 19ms
+ ✓ src/exercises/ex2-1-mcp-server/auditWcagButtons.test.ts (15 tests) 6ms
+ ✓ src/exercises/ex2-2-agent-loop/createDevAgent.test.ts (5 tests) 35ms
+ ✓ src/exercises/ex2-1-mcp-server/createAuditServer.test.ts (8 tests) 48ms
+ ✓ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts (9 tests) 4ms
+ ✓ src/exercises/ex2-2-agent-loop/agentPolicy.test.ts (3 tests) 2ms
+
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Start at  14:41:24
+   Duration  276ms (import 57%, tests 31%, transform 8%, worker 4%)
+
+[exit 0]

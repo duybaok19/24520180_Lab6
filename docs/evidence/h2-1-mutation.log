@@ -1,0 +1,18 @@
+$ mutation 1: unnamed buttons are not reported
+     × flags a button without a name, with its line number 5ms
+     × flags a button that only has a ref or children but no name 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 8 passed (10)
+$ mutation 2: heading level skips are not reported
+     × reports a skipped heading level but allows going back up 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation 3: text nodes are parsed as roles
+      Tests  10 passed (10)
+$ mutation 4: quoted key form is not unwrapped
+      Tests  10 passed (10)
+$ mutation 4 (again, after adding a quoted-key test): quoted key form is not unwrapped
+     × still audits entries written in the quoted key form 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 10 passed (11)
+(mutation 3, bỏ kiểm tra role "text", là đột biến tương đương: role text không bao giờ kích hoạt luật nào nên đã xóa dòng thừa)

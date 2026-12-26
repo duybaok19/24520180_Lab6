@@ -1,0 +1,19 @@
+$ mutation 1: no rollback on failure
+     × removes the pending card and shows the error when the upload fails 55ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 2: preview url never released
+     × replaces the pending card with the real post and releases the preview 55ms
+     × removes the pending card and shows the error when the upload fails 50ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)
+$ mutation 3: confirmation does not replace the pending card
+     × replaces the pending card with the real post and releases the preview 56ms
+     × does not show the post twice when pusher delivers it before the upload answers 53ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)
+$ mutation 4: no pending card before the upload answers
+     × shows the new post immediately as pending, with the preview image 122ms
+     × replaces the pending card with the real post and releases the preview 52ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)

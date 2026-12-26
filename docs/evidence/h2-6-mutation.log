@@ -1,0 +1,4 @@
+$ mutation: startup log goes to stdout (console.log)
+     × keeps stdout for JSON-RPC only, logs to stderr, and lists the three tools 315ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed (1)

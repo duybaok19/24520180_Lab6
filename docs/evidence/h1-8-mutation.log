@@ -1,0 +1,12 @@
+$ mutation 1: request not aborted on unmount
+     × aborts the request and stops listening to auth when it unmounts 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 2: posts are loaded even when nobody is signed in
+     × asks for a login when nobody is signed in and does not load posts 39ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 3: server error is not reported
+     × shows an error message when the posts cannot be loaded 1010ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)

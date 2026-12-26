@@ -1,0 +1,2 @@
+$ npx eslint packages/mcp-audit-server/src
+[exit 0]

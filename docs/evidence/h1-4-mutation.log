@@ -1,0 +1,8 @@
+$ mutation 1: no cleanup on unmount
+     × cleans up channel, subscription and connection on unmount 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation 2: payload not validated
+     × adds live posts on top once, and ignores invalid payloads 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
