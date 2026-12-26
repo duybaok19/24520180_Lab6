@@ -53,6 +53,28 @@ async function setNetwork(context: BrowserContext, mocks: Mocks, online: boolean
   await context.setOffline(!online);
 }
 
+// Đọc thẳng IndexedDB thật của trang để biết hàng đợi còn bao nhiêu mục.
+async function queueSize(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('lab6-offline-demo', 1);
+        open.onerror = () => {
+          reject(new Error('open failed'));
+        };
+        open.onsuccess = () => {
+          const count = open.result.transaction('queue', 'readonly').objectStore('queue').count();
+          count.onsuccess = () => {
+            resolve(count.result);
+          };
+          count.onerror = () => {
+            reject(new Error('count failed'));
+          };
+        };
+      }),
+  );
+}
+
 async function submit(page: Page, caption: string) {
   await page.getByLabel('Chú thích').fill(caption);
   await page.getByLabel('Ảnh bằng chứng').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
@@ -70,6 +92,7 @@ test.describe('offline queue with real IndexedDB', () => {
     await expect(page.getByText('Chờ đồng bộ')).toBeVisible();
     await expect(page.getByRole('status')).toContainText('Đã lưu, sẽ tự gửi khi có mạng');
     expect(mocks.postBodies).toHaveLength(0);
+    expect(await queueSize(page)).toBe(1);
 
     await setNetwork(context, mocks, true);
     await expect(page.getByText('Chờ đồng bộ')).toHaveCount(0);
@@ -77,12 +100,14 @@ test.describe('offline queue with real IndexedDB', () => {
     await expect(page.getByText('Bằng chứng khi mất mạng')).toBeVisible();
     expect(mocks.postBodies).toHaveLength(1);
     expect(mocks.postBodies[0]?.clientRequestId).toMatch(/^[0-9a-f-]{36}$/);
+    await expect.poll(() => queueSize(page)).toBe(0);
   });
 
-  test('keeps the queued item across a page reload and sends it afterwards with the same clientRequestId', async ({ page, context }) => {
+  test('keeps the queued item across a page reload and sends it afterwards with the same clientRequestId', async ({ page }) => {
     const mocks = await mockBackend(page);
     await page.goto('/#/offline-demo');
-    await setNetwork(context, mocks, false);
+    // Chỉ chặn API (không đặt context offline) để còn tải lại được trang; sự kiện `online` được phát tay bên dưới.
+    mocks.down = true;
     await submit(page, 'Bằng chứng còn sau khi tải lại');
     await expect(page.getByText('Chờ đồng bộ')).toBeVisible();
 
@@ -90,7 +115,8 @@ test.describe('offline queue with real IndexedDB', () => {
     await expect(page.getByText('Chờ đồng bộ')).toBeVisible();
     await expect(page.getByText('Bằng chứng còn sau khi tải lại')).toBeVisible();
 
-    await setNetwork(context, mocks, true);
+    mocks.down = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expect(page.getByText('Chờ đồng bộ')).toHaveCount(0);
     await expect(page.getByRole('article')).toHaveCount(1);
     expect(mocks.postBodies).toHaveLength(1);

@@ -1,0 +1,22 @@
+== baseline (no mutation)
+  ✓  1 [chromium] › tests/e2e/offline-queue.spec.ts:85:3 › offline queue with real IndexedDB › queues while offline, shows the badge, and sends once when the network is back (1.2s)
+  ✓  2 [chromium] › tests/e2e/offline-queue.spec.ts:106:3 › offline queue with real IndexedDB › keeps the queued item across a page reload and sends it afterwards with the same clientRequestId (1.6s)
+  2 passed (4.4s)
+== mutation 1: list() always returns [] (queue not read back from IndexedDB)
+  ✘  1 [chromium] › tests/e2e/offline-queue.spec.ts:85:3 › offline queue with real IndexedDB › queues while offline, shows the badge, and sends once when the network is back (6.0s)
+  ✘  2 [chromium] › tests/e2e/offline-queue.spec.ts:106:3 › offline queue with real IndexedDB › keeps the queued item across a page reload and sends it afterwards with the same clientRequestId (6.6s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toBeVisible() failed
+  2 failed
+== mutation 2: remove() never deletes (item stays in IndexedDB)
+  ✘  1 [chromium] › tests/e2e/offline-queue.spec.ts:85:3 › offline queue with real IndexedDB › queues while offline, shows the badge, and sends once when the network is back (6.0s)
+  ✓  2 [chromium] › tests/e2e/offline-queue.spec.ts:106:3 › offline queue with real IndexedDB › keeps the queued item across a page reload and sends it afterwards with the same clientRequestId (1.6s)
+  1 failed
+  1 passed (10.3s)
+== mutation 3: no flush on window online event
+  ✘  1 [chromium] › tests/e2e/offline-queue.spec.ts:85:3 › offline queue with real IndexedDB › queues while offline, shows the badge, and sends once when the network is back (6.1s)
+  ✘  2 [chromium] › tests/e2e/offline-queue.spec.ts:106:3 › offline queue with real IndexedDB › keeps the queued item across a page reload and sends it afterwards with the same clientRequestId (6.7s)
+    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(locator).toHaveCount(expected) failed
+  2 failed
+== restored
