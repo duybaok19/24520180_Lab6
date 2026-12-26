@@ -32,4 +32,25 @@ describe('errorHandler', () => {
     expect(res.body).toEqual({ error: 'internal_error' });
     expect(JSON.stringify(res.body)).not.toContain('mongodb');
   });
+
+  it('keeps the 4xx status of a client error raised by the body parser', async () => {
+    const app = express();
+    app.use(express.json({ limit: '1kb' }));
+    app.post('/echo', (_req, res) => {
+      res.json({ ok: true });
+    });
+    app.use(errorHandler);
+    const tooBig = await request(app).post('/echo').send({ text: 'x'.repeat(5000) });
+    expect(tooBig.status).toBe(413);
+    const malformed = await request(app).post('/echo').set('Content-Type', 'application/json').send('{"a":');
+    expect(malformed.status).toBe(400);
+    expect(JSON.stringify(malformed.body)).not.toContain('Unexpected');
+  });
+
+  it('does not trust a status that is not a 4xx number', async () => {
+    const app = buildApp(async () => {
+      throw Object.assign(new Error('x'), { status: 200 });
+    });
+    expect((await request(app).get('/boom')).status).toBe(500);
+  });
 });
