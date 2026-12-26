@@ -7,6 +7,7 @@ import { getScenario } from './homework/hw3-streak-tracker/scenarios';
 import { StreakTracker } from './homework/hw3-streak-tracker/StreakTracker';
 import { readPublicConfig } from './homework/hw1-media-social/readPublicConfig';
 import { RealApp } from './homework/hw1-media-social/RealApp';
+import { OfflineDemo } from './bonus/bonus1-offline/OfflineDemo';
 import { createIndexedDbQueueStore } from './bonus/bonus1-offline/indexedDbStore';
 import { createFirebaseAuth } from './lib/firebase';
 import { createPusherFactory } from './lib/pusher';
@@ -31,6 +32,13 @@ if (route.page === 'tracker') {
     root,
     <AppErrorBoundary>
       <StreakTracker {...getScenario(route.scenario)} />
+    </AppErrorBoundary>,
+  );
+} else if (route.page === 'offline-demo') {
+  mountApp(
+    root,
+    <AppErrorBoundary>
+      <OfflineDemo />
     </AppErrorBoundary>,
   );
 } else if (!config) {

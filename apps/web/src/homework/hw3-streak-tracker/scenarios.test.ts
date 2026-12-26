@@ -55,6 +55,12 @@ describe('parseRoute', () => {
     expect(parseRoute('#/tracker?scenario=draw-breaks')).toEqual({ page: 'tracker', scenario: 'draw-breaks' });
   });
 
+  it('opens the offline demo (bonus 1, used by the e2e test) only for exactly #/offline-demo', () => {
+    expect(parseRoute('#/offline-demo')).toEqual({ page: 'offline-demo' });
+    expect(parseRoute('#/offline-demo/extra')).toEqual({ page: 'feed' });
+    expect(parseRoute('#/offline-demos')).toEqual({ page: 'feed' });
+  });
+
   it('opens the feed for anything else', () => {
     for (const hash of ['', '#', '#/', '#/trackers', '#/tracker/extra', '#/other']) {
       expect(parseRoute(hash)).toEqual({ page: 'feed' });
