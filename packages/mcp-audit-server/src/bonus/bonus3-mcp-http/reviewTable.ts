@@ -13,14 +13,13 @@ export const SIGN_OFF_LINE =
 
 const MAX_ROWS = 50;
 const MAX_CELL = 200;
+const MAX_NOTES = 2000;
 const LABEL: Record<Severity, string> = { high: 'Cao', medium: 'Trung bình', low: 'Thấp' };
 const ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
 
 /** Văn bản từ mô hình hoặc từ PR là dữ liệu không tin cậy: vô hiệu hóa nhắc tên, HTML, liên kết và ký tự phá bảng. */
-function cell(text: string): string {
-  const flat = text.replace(/\r?\n|\r/g, ' ').trim();
-  const shortened = flat.length > MAX_CELL ? `${flat.slice(0, MAX_CELL - 1)}…` : flat;
-  return shortened
+function escapeInline(text: string): string {
+  return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -30,11 +29,24 @@ function cell(text: string): string {
     .replace(/@/g, '@\u200b');
 }
 
+function cell(text: string): string {
+  const flat = text.replace(/\r?\n|\r/g, ' ').trim();
+  return escapeInline(flat.length > MAX_CELL ? `${flat.slice(0, MAX_CELL - 1)}…` : flat);
+}
+
+/** Ghi chú của mô hình: mỗi dòng đều nằm trong khối trích dẫn nên không thể tự thành tiêu đề, đường kẻ hay khối mã. */
+function notesBlock(notes: string): string[] {
+  const trimmed = notes.trim();
+  if (trimmed === '') return [];
+  const cut = trimmed.length > MAX_NOTES ? `${trimmed.slice(0, MAX_NOTES - 1)}…` : trimmed;
+  return ['### Nhận xét của mô hình (chưa có người kiểm chứng)', '', ...cut.split(/\r?\n|\r/).map((line) => `> ${escapeInline(line)}`), ''];
+}
+
 function pathCell(path: string): string {
   return `\`${path.replace(/[`\r\n|]/g, "'")}\``;
 }
 
-export function renderReviewTable(findings: readonly ReviewFinding[]): string {
+export function renderReviewTable(findings: readonly ReviewFinding[], options: { notes?: string } = {}): string {
   const lines = ['## Kết quả rà soát tự động', ''];
   if (findings.length === 0) {
     lines.push('Không có phát hiện nào.');
@@ -48,6 +60,6 @@ export function renderReviewTable(findings: readonly ReviewFinding[]): string {
     }
     if (sorted.length > MAX_ROWS) lines.push('', `…và ${sorted.length - MAX_ROWS} phát hiện khác (xem nhật ký của job).`);
   }
-  lines.push('', SIGN_OFF_LINE);
+  lines.push('', ...notesBlock(options.notes ?? ''), SIGN_OFF_LINE);
   return `${lines.join('\n')}\n`;
 }
