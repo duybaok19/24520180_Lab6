@@ -24,7 +24,8 @@ describe('buildTable', () => {
   });
 
   it('breaks a points tie by goal difference, then goals scored, then name', () => {
-    const byDifference = buildTable([team('A', 1, 0, 0, 2, 1), team('B', 1, 0, 0, 3, 1)]);
+    // A ghi nhiều bàn hơn nhưng hiệu số kém hơn: hiệu số phải thắng bàn thắng.
+    const byDifference = buildTable([team('A', 1, 0, 0, 5, 5), team('B', 1, 0, 0, 2, 1)]);
     expect(byDifference.map((r) => r.name)).toEqual(['B', 'A']);
     const byGoals = buildTable([team('A', 1, 0, 0, 2, 1), team('B', 1, 0, 0, 3, 2)]);
     expect(byGoals.map((r) => r.name)).toEqual(['B', 'A']);
