@@ -28,4 +28,21 @@ describe('PostModel', () => {
     const post = new PostModel({ authorUid: 'u1', username: 'minh', caption: 'a'.repeat(501), mediaKey: 'k' });
     expect(post.validateSync()?.errors.caption).toBeDefined();
   });
+
+  describe('clientRequestId (bonus 1)', () => {
+    it('has a unique index on (authorUid, clientRequestId) that only covers posts that have an id', () => {
+      const entry = PostModel.schema
+        .indexes()
+        .find(([fields]) => 'clientRequestId' in fields);
+      expect(entry?.[0]).toEqual({ authorUid: 1, clientRequestId: 1 });
+      expect(entry?.[1]).toMatchObject({ unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } } });
+    });
+
+    it('is optional on a post', () => {
+      const post = new PostModel({ authorUid: 'u1', username: 'minh', caption: 'x', mediaKey: 'uploads/u1/a.png' });
+      expect(post.validateSync()).toBeUndefined();
+      post.clientRequestId = '3f2b8c1e-6a4d-4e0b-9f57-1c2d3e4f5a6b';
+      expect(post.validateSync()).toBeUndefined();
+    });
+  });
 });
