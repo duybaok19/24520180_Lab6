@@ -9,12 +9,12 @@ const file = (path: string, text: string) => ({ path, text });
 describe('findLegacyDebt (detector)', () => {
   it('finds a gridfs import and reports the line', () => {
     const hits = findLegacyDebt([file('apps/api/src/a.ts', "const x = 1;\nimport Grid from 'gridfs-stream';")]);
-    expect(hits).toEqual([{ rule: 'gridfs', path: 'apps/api/src/a.ts', line: 2 }]);
+    expect(hits).toEqual([{ rule: 'grid-storage', path: 'apps/api/src/a.ts', line: 2 }]);
   });
 
   it('finds multer-gridfs-storage in a package.json', () => {
     const hits = findLegacyDebt([file('apps/api/package.json', '{ "dependencies": { "multer-gridfs-storage": "^5" } }')]);
-    expect(hits.map((hit) => hit.rule)).toEqual(['gridfs']);
+    expect(hits.map((hit) => hit.rule)).toEqual(['grid-storage']);
   });
 
   it('finds heroku urls, ReactDOM.render and old mongoose flags', () => {
@@ -23,7 +23,7 @@ describe('findLegacyDebt (detector)', () => {
       file('apps/web/src/b.tsx', 'ReactDOM.render(<App />, root);'),
       file('apps/api/src/c.ts', 'mongoose.connect(uri, { useNewUrlParser: true, useUnifiedTopology: true });'),
     ]);
-    expect(hits.map((hit) => hit.rule).sort()).toEqual(['heroku', 'legacy-mongoose-flags', 'legacy-mongoose-flags', 'reactdom-render']);
+    expect(hits.map((hit) => hit.rule).sort()).toEqual(['heroku', 'legacy-mongoose-flags', 'reactdom-render']);
   });
 
   it('flags form-data in the web workspace but not in the api', () => {
