@@ -73,6 +73,12 @@ describe('StreakTracker', () => {
     expect(screen.getByText(/Xếp thứ 4/)).toHaveTextContent('kém 3 điểm');
   });
 
+  it('says "bằng điểm" when the club is itself second from the bottom', () => {
+    renderTracker(season('L'), [team('A', 3, 0, 0), team('B', 2, 0, 1), team(CLUB, 1, 0, 2), team('C', 0, 0, 3)]);
+    const gap = screen.getByText(/Xếp thứ 3/);
+    expect(gap).toHaveTextContent('đội xếp thứ hai từ dưới lên: Man Dan FC (bằng điểm)');
+  });
+
   it('says so when there is not enough standings data', () => {
     renderTracker(season('L'), [team(CLUB, 0, 0, 1)]);
     expect(screen.getByText('Chưa đủ dữ liệu bảng xếp hạng.')).toBeInTheDocument();
@@ -81,7 +87,7 @@ describe('StreakTracker', () => {
   it('renders an accessible standings table with a caption and column headers', () => {
     renderTracker(season('L'));
     const table = screen.getByRole('table', { name: 'Bảng xếp hạng' });
-    expect(within(table).getAllByRole('columnheader').length).toBeGreaterThanOrEqual(6);
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Hạng', 'Đội', 'Trận', 'Hiệu số', 'Điểm']);
     expect(within(table).getAllByRole('row')).toHaveLength(records.length + 1);
     for (const header of within(table).getAllByRole('columnheader')) expect(header).toHaveAttribute('scope', 'col');
   });
