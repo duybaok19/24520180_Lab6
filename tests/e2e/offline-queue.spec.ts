@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -6,21 +6,27 @@ const PNG = Buffer.from(
 );
 
 interface Mocks {
+  /** Giả lập mất mạng: các route đã được fulfill thì Playwright không đi qua tầng mạng, nên phải tự hủy yêu cầu. */
+  down: boolean;
   signCalls: number;
   postBodies: Array<Record<string, unknown>>;
 }
 
 // Mọi cuộc gọi mạng đều giả lập; trình duyệt và IndexedDB là thật.
 async function mockBackend(page: Page): Promise<Mocks> {
-  const mocks: Mocks = { signCalls: 0, postBodies: [] };
+  const mocks: Mocks = { down: false, signCalls: 0, postBodies: [] };
   await page.route('**/api/v2/media/sign', (route) => {
+    if (mocks.down) return route.abort('internetdisconnected');
     mocks.signCalls += 1;
     return route.fulfill({
       json: { url: 'https://storage.example.test/upload/key-1', key: 'posts/key-1.png', expiresIn: 300 },
     });
   });
-  await page.route('https://storage.example.test/**', (route) => route.fulfill({ status: 200, body: '' }));
+  await page.route('https://storage.example.test/**', (route) =>
+    mocks.down ? route.abort('internetdisconnected') : route.fulfill({ status: 200, body: '' }),
+  );
   await page.route('**/api/v2/posts', (route) => {
+    if (mocks.down) return route.abort('internetdisconnected');
     const body = route.request().postDataJSON() as Record<string, unknown>;
     mocks.postBodies.push(body);
     return route.fulfill({
@@ -42,6 +48,11 @@ async function mockBackend(page: Page): Promise<Mocks> {
   return mocks;
 }
 
+async function setNetwork(context: BrowserContext, mocks: Mocks, online: boolean) {
+  mocks.down = !online;
+  await context.setOffline(!online);
+}
+
 async function submit(page: Page, caption: string) {
   await page.getByLabel('Chú thích').fill(caption);
   await page.getByLabel('Ảnh bằng chứng').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
@@ -54,13 +65,13 @@ test.describe('offline queue with real IndexedDB', () => {
     await page.goto('/#/offline-demo');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    await context.setOffline(true);
+    await setNetwork(context, mocks, false);
     await submit(page, 'Bằng chứng khi mất mạng');
     await expect(page.getByText('Chờ đồng bộ')).toBeVisible();
     await expect(page.getByRole('status')).toContainText('Đã lưu, sẽ tự gửi khi có mạng');
     expect(mocks.postBodies).toHaveLength(0);
 
-    await context.setOffline(false);
+    await setNetwork(context, mocks, true);
     await expect(page.getByText('Chờ đồng bộ')).toHaveCount(0);
     await expect(page.getByRole('article')).toHaveCount(1);
     await expect(page.getByText('Bằng chứng khi mất mạng')).toBeVisible();
@@ -71,7 +82,7 @@ test.describe('offline queue with real IndexedDB', () => {
   test('keeps the queued item across a page reload and sends it afterwards with the same clientRequestId', async ({ page, context }) => {
     const mocks = await mockBackend(page);
     await page.goto('/#/offline-demo');
-    await context.setOffline(true);
+    await setNetwork(context, mocks, false);
     await submit(page, 'Bằng chứng còn sau khi tải lại');
     await expect(page.getByText('Chờ đồng bộ')).toBeVisible();
 
@@ -79,7 +90,7 @@ test.describe('offline queue with real IndexedDB', () => {
     await expect(page.getByText('Chờ đồng bộ')).toBeVisible();
     await expect(page.getByText('Bằng chứng còn sau khi tải lại')).toBeVisible();
 
-    await context.setOffline(false);
+    await setNetwork(context, mocks, true);
     await expect(page.getByText('Chờ đồng bộ')).toHaveCount(0);
     await expect(page.getByRole('article')).toHaveCount(1);
     expect(mocks.postBodies).toHaveLength(1);
