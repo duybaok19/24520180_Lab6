@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthListener } from '../../exercises/ex0-1-react19-auth/useAuthUser';
 import type { PusherLike } from '../../exercises/ex0-2-feed-delta/useSocialFeed';
+import { createInMemoryQueueStore } from '../../bonus/bonus1-offline/offlineQueue';
 import { RealApp, type RealAppDeps } from './RealApp';
 
 const post = {
@@ -109,5 +110,49 @@ describe('RealApp', () => {
     unmount();
     expect(signal?.aborted).toBe(true);
     expect(unsubscribe).toHaveBeenCalled();
+  });
+
+  describe('offline queue (bonus 1)', () => {
+    it('queues an upload that fails for lack of network, and sends a clientRequestId on the way', async () => {
+      const store = createInMemoryQueueStore();
+      const seen: string[] = [];
+      const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        seen.push(`${init?.method ?? 'GET'} ${url}`);
+        if (url.endsWith('/api/v2/posts') && (init?.method ?? 'GET') === 'GET') {
+          return new Response(JSON.stringify([post]), { status: 200 });
+        }
+        throw new TypeError('Failed to fetch');
+      }) as unknown as typeof fetch;
+      const { signIn } = setup({ fetchFn, offlineStore: store });
+      signIn('an@example.test');
+      await screen.findByText('Bài đã có sẵn');
+      await userEvent.type(screen.getByLabelText('Chú thích'), 'Bằng chứng khi mất mạng');
+      await userEvent.upload(screen.getByLabelText('Ảnh bằng chứng'), new File(['x'], 'a.png', { type: 'image/png' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Gửi bằng chứng' }));
+      expect(await screen.findByText('Chờ đồng bộ')).toBeInTheDocument();
+      const stored = await store.list();
+      expect(stored).toHaveLength(1);
+      expect(stored[0]?.caption).toBe('Bằng chứng khi mất mạng');
+      expect(stored[0]?.username).toBe('an');
+      expect(stored[0]?.clientRequestId).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
+    it('without an offline store a network failure shows an error as before', async () => {
+      const fetchFn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).endsWith('/api/v2/posts') && (init?.method ?? 'GET') === 'GET') {
+          return new Response(JSON.stringify([post]), { status: 200 });
+        }
+        throw new TypeError('Failed to fetch');
+      }) as unknown as typeof fetch;
+      const { signIn } = setup({ fetchFn });
+      signIn('an@example.test');
+      await screen.findByText('Bài đã có sẵn');
+      await userEvent.type(screen.getByLabelText('Chú thích'), 'Bằng chứng');
+      await userEvent.upload(screen.getByLabelText('Ảnh bằng chứng'), new File(['x'], 'a.png', { type: 'image/png' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Gửi bằng chứng' }));
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(screen.queryByText('Chờ đồng bộ')).not.toBeInTheDocument();
+    });
   });
 });
