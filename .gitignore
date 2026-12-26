@@ -13,3 +13,6 @@ test-results/
 !.env.example
 *service-account*.json
 *.pem
+
+# Prisma Client sinh ra (tạo lại bằng `npx prisma generate`)
+apps/api/src/generated/
