@@ -13,6 +13,7 @@ function setup(extra: { allowedOrigins?: string[] } = {}) {
   const store: PostsStore = {
     create: vi.fn(async (input) => ({ _id: 'p1', ...input, createdAt: new Date('2026-12-18T08:00:00.000Z') })),
     listLatest: vi.fn(async () => []),
+    findByClientRequestId: vi.fn(async () => null),
   };
   return { app: createV2App({ verifyToken, sign, store, cdnBaseUrl: 'https://cdn.example.com', ...extra }), sign, store };
 }
