@@ -1,0 +1,58 @@
+$ mutation: CSP allows scripts from anywhere
+     × forbids loading anything and framing: the API only returns JSON 15ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: HSTS without preload
+     × enforces HSTS for two years with subdomains and preload 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: HSTS one day
+     × enforces HSTS for two years with subdomains and preload 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: nosniff missing
+     × turns off content sniffing and referrer leaks 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: X-Powered-By left in
+     × does not advertise Express 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: substring origin matching
+     × rejects the look-alike origin https://app.example.com.evil.net 4ms
+     × rejects the look-alike origin https://app.example.com:8443 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: wildcard allowed
+     × reflects an allowed origin and tells caches the answer depends on Origin 15ms
+     × never answers with a wildcard and never allows credentials 3ms
+     × sends no CORS headers to an origin that is not on the list 2ms
+$ mutation: Vary missing
+     × reflects an allowed origin and tells caches the answer depends on Origin 15ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: unknown preflight accepted
+     × rejects a preflight from an unknown origin with 403 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: no origin validation at start
+     × refuses to start with the invalid allowlist entry "*" 3ms
+     × refuses to start with the invalid allowlist entry "https://app.example.com/" 0ms
+     × refuses to start with the invalid allowlist entry "app.example.com" 0ms
+$ mutation: empty list accepted
+     × refuses an empty allowlist rather than silently blocking everything 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+$ mutation: path allowed in entry
+     × refuses to start with the invalid allowlist entry "https://app.example.com/" 3ms
+     × refuses to start with the invalid allowlist entry "https://app.example.com/path" 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation (re-run, full summary): wildcard allowed
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/bonus/bonus4-hardening/corsAllowlist.test.ts > corsAllowlist > reflects an allowed origin and tells caches the answer depends on Origin
+ FAIL  src/bonus/bonus4-hardening/corsAllowlist.test.ts > corsAllowlist > never answers with a wildcard and never allows credentials
+ FAIL  src/bonus/bonus4-hardening/corsAllowlist.test.ts > corsAllowlist > sends no CORS headers to an origin that is not on the list
+$ mutation (re-run, full summary): no origin validation at start
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/bonus/bonus4-hardening/corsAllowlist.test.ts > corsAllowlist > refuses to start with the invalid allowlist entry "*"
+ FAIL  src/bonus/bonus4-hardening/corsAllowlist.test.ts > corsAllowlist > refuses to start with the invalid allowlist entry "https://app.example.com/"
+ FAIL  src/bonus/bonus4-hardening/corsAllowlist.test.ts > corsAllowlist > refuses to start with the invalid allowlist entry "app.example.com"
