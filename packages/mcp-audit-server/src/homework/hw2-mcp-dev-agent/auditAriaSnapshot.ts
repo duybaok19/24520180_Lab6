@@ -32,7 +32,7 @@ function parseEntry(raw: string): Entry | null {
     body = inner.replace(/''/g, "'");
   }
   const role = /^([a-z]+)/.exec(body)?.[1];
-  if (!role || role === 'text') return null;
+  if (!role) return null;
   const name = /^[a-z]+ "((?:[^"\\]|\\.)*)"/.exec(body)?.[1];
   const level = /\[level=(\d+)\]/.exec(body)?.[1];
   return { role, name: name === undefined || name.trim() === '' ? undefined : name, level: level ? Number(level) : undefined };

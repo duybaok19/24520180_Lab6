@@ -32,6 +32,11 @@ describe('auditAriaSnapshot', () => {
     expect(auditAriaSnapshot(text)).toEqual([]);
   });
 
+  it('still audits entries written in the quoted key form', () => {
+    const text = `- main:\n  - heading "A" [level=1]\n  - 'heading "Mục: 3" [level=3]'`;
+    expect(auditAriaSnapshot(text)).toEqual([{ rule: 'skipped_heading_level', line: 3, role: 'heading', name: 'Mục: 3' }]);
+  });
+
   it('flags unnamed links, form controls and images', () => {
     const text = '- main:\n  - heading "A" [level=1]\n  - link\n  - textbox\n  - checkbox\n  - combobox:\n  - img';
     expect(auditAriaSnapshot(text).map((v) => v.rule)).toEqual([
