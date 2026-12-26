@@ -1,0 +1,10 @@
+$ lighthouse on the local vite build (system Chrome, cloud container). NOT the deployed URL: deploy and re-run on the live URL.
+#/tracker {'performance': 100, 'accessibility': 100, 'best-practices': 96} LCP 0.6 s CLS 0 TBT 80 ms
+  failed audits: ['errors-in-console', 'valid-source-maps']
+#/tracker?scenario=draw-breaks {'performance': 100, 'accessibility': 100, 'best-practices': 96} LCP 0.6 s CLS 0 TBT 70 ms
+  failed audits: ['errors-in-console', 'valid-source-maps']
+#/tracker?scenario=no-matches {'performance': 98, 'accessibility': 100, 'best-practices': 96} LCP 0.6 s CLS 0 TBT 150 ms
+  failed audits: ['errors-in-console', 'valid-source-maps']
+#/ {'performance': 97, 'accessibility': 100, 'best-practices': 96} LCP 0.6 s CLS 0 TBT 180 ms
+  failed audits: ['errors-in-console', 'valid-source-maps']
+note: errors-in-console = images on the fictional host cdn.example.com cannot load in this sandbox; valid-source-maps = Vite production build ships no source maps.
