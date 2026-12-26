@@ -92,3 +92,14 @@ test.describe('accessibility', () => {
     await expect(page.getByText('Đang xem: Cổ động viên hát cổ vũ sau trận thua')).toBeVisible();
   });
 });
+
+test('every story button is at least 24px tall (WCAG 2.5.8 target size)', async ({ page }) => {
+  await open(page);
+  const buttons = page.getByRole('button');
+  const count = await buttons.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i += 1) {
+    const box = await buttons.nth(i).boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+  }
+});
