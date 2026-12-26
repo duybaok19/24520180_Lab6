@@ -142,14 +142,27 @@ describe('dev agent MCP server', () => {
       expect(result.isError).toBe(true);
     });
 
+    it('never touches a real file outside the root, by relative or absolute path', async () => {
+      const outside = join(base, 'outside.tsx');
+      const original = '<div onClick={a}>x</div>\n';
+      await writeFile(outside, original);
+      for (const path of ['../outside.tsx', outside]) {
+        const result = await client.callTool({ name: 'propose_a11y_patch', arguments: { path, apply: true } });
+        expect(result.isError, path).toBe(true);
+      }
+      expect(await readFile(outside, 'utf8')).toBe(original);
+    });
+
     it('refuses env files and unsupported extensions, and reports a missing file', async () => {
       await put('.env', 'A=1');
+      await put('config/.env.html', '<div onClick={a}>x</div>');
       await put('src/a.ts', 'export {}');
-      for (const path of ['.env', 'src/a.ts', 'src/missing.tsx']) {
+      for (const path of ['.env', 'config/.env.html', 'src/a.ts', 'src/missing.tsx']) {
         const result = await client.callTool({ name: 'propose_a11y_patch', arguments: { path, apply: true } });
         expect(result.isError, path).toBe(true);
       }
       expect(await readFile(join(root, '.env'), 'utf8')).toBe('A=1');
+      expect(await readFile(join(root, 'config/.env.html'), 'utf8')).toBe('<div onClick={a}>x</div>');
     });
   });
 });

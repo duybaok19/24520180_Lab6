@@ -18,12 +18,12 @@ const issueSchema = z.object({
   reason: z.enum(['missing_accessible_name', 'missing_type']),
 });
 
-function failure(message: string) {
+export function failure(message: string) {
   return { isError: true as const, content: [{ type: 'text' as const, text: message }] };
 }
 
 /** Trả về đường dẫn tuyệt đối nếu `path` nằm trong `root`, ngược lại trả null. */
-function resolveInside(root: string, path: string): string | null {
+export function resolveInside(root: string, path: string): string | null {
   if (isAbsolute(path)) return null;
   const full = resolve(root, path);
   const rel = relative(root, full);
