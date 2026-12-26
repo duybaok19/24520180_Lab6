@@ -66,4 +66,16 @@ describe('EvidencePostCard', () => {
     expect(screen.getByRole('article')).not.toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByText('Đang đăng')).not.toBeInTheDocument();
   });
+
+  it('shows a "Chờ đồng bộ" badge for a card that is saved offline, and disables Share (bonus 1)', () => {
+    render(<EvidencePostCard post={post} queued />);
+    expect(screen.getByText('Chờ đồng bộ')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Chia sẻ: ${post.caption}` })).toBeDisabled();
+    expect(screen.getByRole('article')).not.toHaveAttribute('aria-busy');
+  });
+
+  it('shows no sync badge for a normal card', () => {
+    render(<EvidencePostCard post={post} />);
+    expect(screen.queryByText('Chờ đồng bộ')).not.toBeInTheDocument();
+  });
 });

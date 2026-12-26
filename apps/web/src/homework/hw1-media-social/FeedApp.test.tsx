@@ -1,11 +1,11 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type { PusherLike } from '../../exercises/ex0-2-feed-delta/useSocialFeed';
-import type { UploadFn } from '../../sprints/sprint-2-media-upload/ImageUpload';
 import { UploadError } from '../../sprints/sprint-2-media-upload/uploadEvidence';
+import { createInMemoryQueueStore, type QueuedUpload, type QueueStore } from '../../bonus/bonus1-offline/offlineQueue';
 import type { Post } from '../../types/post';
-import { FeedApp } from './FeedApp';
+import { FeedApp, type ClientUploadFn } from './FeedApp';
 
 function makePost(id: string, caption = `Bài ${id}`): Post {
   return {
@@ -42,7 +42,7 @@ function makeFakePusher() {
   return { pusher, emit: (data: unknown) => handler(data) };
 }
 
-function setup(upload: UploadFn, initial: Post[] = [makePost('a')]) {
+function setup(upload: ClientUploadFn, initial: Post[] = [makePost('a')], offline?: { store: QueueStore; send: (q: QueuedUpload) => Promise<Post> }) {
   const fake = makeFakePusher();
   const createPusher = () => fake.pusher;
   const revoke = vi.fn();
@@ -55,6 +55,7 @@ function setup(upload: UploadFn, initial: Post[] = [makePost('a')]) {
       username="binh"
       createPreviewUrl={() => 'https://preview.example.test/blob'}
       revokePreviewUrl={revoke}
+      {...(offline ? { offline } : {})}
     />,
   );
   return { fake, revoke };
@@ -128,5 +129,203 @@ describe('FeedApp', () => {
     setup(async () => makePost('x'));
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+});
+
+describe('FeedApp offline mode (bonus 1)', () => {
+  const networkDown = () => new TypeError('Failed to fetch');
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+  beforeEach(() => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  });
+
+  function goOnline() {
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+  }
+
+  it('sends a fresh clientRequestId with every upload', async () => {
+    const upload = vi.fn<ClientUploadFn>(async ({ clientRequestId }) => makePost('real', 'Bằng chứng mới'));
+    setup(upload);
+    await submit();
+    await screen.findAllByRole('article');
+    expect(upload.mock.calls[0]?.[0].clientRequestId).toMatch(uuid);
+  });
+
+  it('sends only one upload when the submit button is double clicked', async () => {
+    const upload = vi.fn<ClientUploadFn>(async () => makePost('real', 'Bằng chứng mới'));
+    setup(upload);
+    await userEvent.type(screen.getByLabelText('Chú thích'), 'Bằng chứng mới');
+    await userEvent.upload(screen.getByLabelText('Ảnh bằng chứng'), new File(['x'], 'a.png', { type: 'image/png' }));
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Gửi bằng chứng' }));
+    await screen.findAllByRole('article');
+    expect(upload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the card with a "Chờ đồng bộ" badge and stores the request when the network is down', async () => {
+    const store = createInMemoryQueueStore();
+    const upload = vi.fn<ClientUploadFn>(async () => {
+      throw networkDown();
+    });
+    const { revoke } = setup(upload, [makePost('a')], { store, send: async () => makePost('x') });
+    await submit();
+    expect(await screen.findByText('Chờ đồng bộ')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getByRole('status')).toHaveTextContent('Đã lưu, sẽ tự gửi khi có mạng');
+    const stored = await store.list();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.clientRequestId).toBe(upload.mock.calls[0]?.[0].clientRequestId);
+    expect(stored[0]?.caption).toBe('Bằng chứng mới');
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it('behaves as before (card removed, error shown) when offline support is not configured', async () => {
+    setup(async () => {
+      throw networkDown();
+    });
+    await submit();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.queryByText('Chờ đồng bộ')).not.toBeInTheDocument();
+  });
+
+  it('does not queue an upload that the server rejected for good (401)', async () => {
+    const store = createInMemoryQueueStore();
+    setup(
+      async () => {
+        throw new UploadError('sign', 'Server answered 401', 401);
+      },
+      [makePost('a')],
+      { store, send: async () => makePost('x') },
+    );
+    await submit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cần đăng nhập lại');
+    expect(await store.list()).toEqual([]);
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('replays the queued upload with the same clientRequestId when the browser goes online, then shows the real post once', async () => {
+    const store = createInMemoryQueueStore();
+    const send = vi.fn(async (queued: QueuedUpload): Promise<Post> => ({ ...makePost('server-1'), clientRequestId: queued.clientRequestId }));
+    const upload = vi.fn<ClientUploadFn>(async () => {
+      throw networkDown();
+    });
+    const { revoke } = setup(upload, [makePost('a')], { store, send: async () => makePost('x') });
+    await submit();
+    expect(await screen.findByText('Chờ đồng bộ')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getByRole('status')).toHaveTextContent('Đã lưu, sẽ tự gửi khi có mạng');
+    const stored = await store.list();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.clientRequestId).toBe(upload.mock.calls[0]?.[0].clientRequestId);
+    expect(stored[0]?.caption).toBe('Bằng chứng mới');
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it('behaves as before (card removed, error shown) when offline support is not configured', async () => {
+    setup(async () => {
+      throw networkDown();
+    });
+    await submit();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.queryByText('Chờ đồng bộ')).not.toBeInTheDocument();
+  });
+
+  it('does not queue an upload that the server rejected for good (401)', async () => {
+    const store = createInMemoryQueueStore();
+    setup(
+      async () => {
+        throw new UploadError('sign', 'Server answered 401', 401);
+      },
+      [makePost('a')],
+      { store, send: async () => makePost('x') },
+    );
+    await submit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cần đăng nhập lại');
+    expect(await store.list()).toEqual([]);
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+  });
+
+  it('replays the queued upload with the same clientRequestId when the browser goes online, then shows the real post once', async () => {
+    const store = createInMemoryQueueStore();
+    const send = vi.fn(async (queued: QueuedUpload) => makePost('server-1', 'Bằng chứng mới').clientRequestId === undefined
+      ? { ...makePost('server-1', 'Bằng chứng mới'), clientRequestId: queued.clientRequestId }
+      : makePost('server-1'));
+    const upload = vi.fn<ClientUploadFn>(async () => {
+      throw networkDown();
+    });
+    const { revoke } = setup(upload, [makePost('a')], { store, send });
+    await submit();
+    await screen.findByText('Chờ đồng bộ');
+    goOnline();
+    await waitFor(() => expect(screen.queryByText('Chờ đồng bộ')).not.toBeInTheDocument());
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0].clientRequestId).toBe(upload.mock.calls[0]?.[0].clientRequestId);
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getByText('Bài server-1')).toBeInTheDocument();
+    expect(await store.list()).toEqual([]);
+    expect(revoke).toHaveBeenCalledWith('https://preview.example.test/blob');
+  });
+
+  it('keeps the badge while the network is still down after the online event', async () => {
+    const store = createInMemoryQueueStore();
+    const send = vi.fn(async (): Promise<Post> => {
+      throw networkDown();
+    });
+    setup(
+      async () => {
+        throw networkDown();
+      },
+      [makePost('a')],
+      { store, send },
+    );
+    await submit();
+    await screen.findByText('Chờ đồng bộ');
+    goOnline();
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    expect(screen.getByText('Chờ đồng bộ')).toBeInTheDocument();
+    expect(await store.list()).toHaveLength(1);
+  });
+
+  it('removes the card and tells the user when the server refuses a queued upload for good', async () => {
+    const store = createInMemoryQueueStore();
+    const send = vi.fn(async (): Promise<Post> => {
+      throw new UploadError('save', 'Server answered 403', 403);
+    });
+    setup(
+      async () => {
+        throw networkDown();
+      },
+      [makePost('a')],
+      { store, send },
+    );
+    await submit();
+    await screen.findByText('Chờ đồng bộ');
+    goOnline();
+    expect(await screen.findByRole('alert')).toHaveTextContent('bị từ chối');
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(await store.list()).toEqual([]);
+  });
+
+  it('shows uploads that were saved before a reload as queued cards and syncs them', async () => {
+    const store = createInMemoryQueueStore();
+    const id = '11111111-1111-4111-8111-111111111111';
+    await store.add({
+      clientRequestId: id,
+      file: new File(['x'], 'cu.png', { type: 'image/png' }),
+      caption: 'Lưu từ lần trước',
+      username: 'binh',
+      queuedAt: '2026-12-26T08:00:00.000Z',
+    });
+    const send = vi.fn(async (): Promise<Post> => ({ ...makePost('server-9', 'Lưu từ lần trước'), clientRequestId: id }));
+    setup(async () => makePost('x'), [makePost('a')], { store, send });
+    expect(await screen.findByText('Chờ đồng bộ')).toBeInTheDocument();
+    expect(screen.getByText('Lưu từ lần trước')).toBeInTheDocument();
+    goOnline();
+    await waitFor(() => expect(screen.queryByText('Chờ đồng bộ')).not.toBeInTheDocument());
+    expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 });

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Post } from '../../types/post';
 import { ImageUpload, type UploadFn } from './ImageUpload';
+import { QueuedForSyncError } from '../../bonus/bonus1-offline/queuedForSync';
 import { UploadError } from './uploadEvidence';
 
 const post: Post = {
@@ -103,5 +104,16 @@ describe('ImageUpload', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Tải ảnh lên thất bại');
     expect(alert).not.toHaveTextContent('secret');
+  });
+
+  it('tells the user the evidence is saved and will be sent later when the upload was queued offline (bonus 1)', async () => {
+    const upload = vi.fn<UploadFn>(async () => {
+      throw new QueuedForSyncError();
+    });
+    render(<ImageUpload upload={upload} onCreated={() => undefined} />);
+    await fillAndSubmit();
+    expect(await screen.findByRole('status')).toHaveTextContent('Đã lưu, sẽ tự gửi khi có mạng');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Chú thích')).toBeInTheDocument();
   });
 });
