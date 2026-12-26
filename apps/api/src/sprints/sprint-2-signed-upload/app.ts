@@ -11,12 +11,12 @@ export type V2AppDeps = MediaRouterDeps &
     allowedOrigins?: string[];
   };
 
-export function createV2App({ verifyToken, sign, store, cdnBaseUrl, allowedOrigins }: V2AppDeps): Express {
+export function createV2App({ verifyToken, sign, store, cdnBaseUrl, allowedOrigins, rateLimiter }: V2AppDeps): Express {
   const app = express();
   app.use(securityHeaders());
   if (allowedOrigins) app.use(corsAllowlist(allowedOrigins));
   app.use(express.json({ limit: '10kb' }));
-  app.use('/api/v2/media', createMediaRouter({ verifyToken, sign }));
+  app.use('/api/v2/media', createMediaRouter({ verifyToken, sign, ...(rateLimiter ? { rateLimiter } : {}) }));
   app.use('/api/v2/posts', createPostsRouter({ verifyToken, store, cdnBaseUrl }));
   app.use(errorHandler);
   return app;

@@ -2,6 +2,7 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import mongoose from 'mongoose';
+import { createInMemoryRateLimitStore, createSlidingWindowLimiter } from './bonus/bonus2-data-layer/rateLimit.js';
 import { createS3Signer } from './exercises/ex1-2-express-media/presign.js';
 import { createV2App } from './sprints/sprint-2-signed-upload/app.js';
 import { createMongoPostsStore } from './sprints/sprint-2-signed-upload/mongoPostsStore.js';
@@ -37,6 +38,8 @@ async function main(): Promise<void> {
     sign,
     store: createMongoPostsStore(),
     cdnBaseUrl: requireEnv('CDN_BASE_URL'),
+    // 20 lần xin URL ký mỗi phút cho mỗi người dùng. Kho trong bộ nhớ chỉ đúng với một tiến trình; nhiều tiến trình cần kho Redis.
+    rateLimiter: createSlidingWindowLimiter({ store: createInMemoryRateLimitStore(Date.now), limit: 20, windowMs: 60_000, now: Date.now }),
     // CORS_ORIGINS: danh sách origin cách nhau bằng dấu phẩy, ví dụ https://app.example.com,http://localhost:5173
     ...(process.env.CORS_ORIGINS ? { allowedOrigins: process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) } : {}),
   });

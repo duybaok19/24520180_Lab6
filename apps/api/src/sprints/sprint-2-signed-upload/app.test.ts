@@ -123,9 +123,12 @@ describe('createV2App', () => {
       for (let i = 0; i < 3; i += 1) expect((await request(app).get('/api/v2/posts')).status).toBe(200);
     });
 
-    it('has no limit at all when no limiter is configured', async () => {
+    it('has no limit at all when no limiter is configured, and nothing is logged', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const { app } = setup();
       for (let i = 0; i < 3; i += 1) expect((await sign(app)).status).toBe(200);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
     });
   });
 });
