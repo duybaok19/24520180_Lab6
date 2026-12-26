@@ -49,4 +49,21 @@ describe('EvidencePostCard', () => {
     await userEvent.click(share);
     expect(onShare).toHaveBeenCalledWith(post);
   });
+
+  it('shows a busy state and blocks sharing while the post is still being uploaded', async () => {
+    const onShare = vi.fn();
+    render(<EvidencePostCard post={post} pending onShare={onShare} />);
+    expect(screen.getByRole('article')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Đang đăng')).toBeInTheDocument();
+    const share = screen.getByRole('button', { name: /^Chia sẻ/ });
+    expect(share).toBeDisabled();
+    await userEvent.click(share);
+    expect(onShare).not.toHaveBeenCalled();
+  });
+
+  it('is not busy by default', () => {
+    render(<EvidencePostCard post={post} />);
+    expect(screen.getByRole('article')).not.toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText('Đang đăng')).not.toBeInTheDocument();
+  });
 });
