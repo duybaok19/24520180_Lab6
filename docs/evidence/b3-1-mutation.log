@@ -1,0 +1,22 @@
+CAUGHT   path not checked
+CAUGHT   path prefix match
+CAUGHT   origin prefix match
+CAUGHT   origin never checked
+CAUGHT   missing origin rejected
+CAUGHT   origin wrong status
+CAUGHT   host not checked
+CAUGHT   only GET refused
+CAUGHT   no Allow header
+CAUGHT   content type not checked
+CAUGHT   content type params/case not handled
+CAUGHT   declared size ignored
+CAUGHT   actual size ignored
+CAUGHT   size off by one
+CAUGHT   declared size off by one
+CAUGHT   bad json tolerated
+CAUGHT   jsonrpc version unchecked
+CAUGHT   method unchecked
+CAUGHT   Mcp-Method ignored
+CAUGHT   missing Mcp-Method rejected
+CAUGHT   body consumed twice
+CAUGHT   tiny default limit

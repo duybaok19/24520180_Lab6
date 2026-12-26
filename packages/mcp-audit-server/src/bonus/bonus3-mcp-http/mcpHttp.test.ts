@@ -125,16 +125,35 @@ describe('createMcpHttpHandler', () => {
       }
     });
 
-    it('requires a JSON content type (415)', async () => {
-      const res = await setup().fetch(post(JSON.stringify(listTools), { 'content-type': 'text/plain' }));
+    it('requires a JSON content type (415), ignoring case and parameters', async () => {
+      const handler = setup();
+      const res = await handler.fetch(post(JSON.stringify(listTools), { 'content-type': 'text/plain' }));
       expect(res.status).toBe(415);
+      expect(await res.json()).toEqual({ error: 'unsupported_media_type' });
+      for (const contentType of ['Application/JSON', 'application/json; charset=utf-8', ' application/json ']) {
+        expect((await handler.fetch(post(listTools, { 'content-type': contentType }))).status).toBe(200);
+      }
     });
 
     it('rejects a body over the limit (413), by header and by actual size', async () => {
       const handler = setup({ maxBodyBytes: 200 });
       const big = JSON.stringify({ ...listTools, params: { pad: 'x'.repeat(500) } });
-      expect((await handler.fetch(post(big))).status).toBe(413);
+      const byBody = await handler.fetch(post(big));
+      expect(byBody.status).toBe(413);
+      expect(await byBody.json()).toEqual({ error: 'body_too_large' });
       expect((await handler.fetch(post(big, { 'content-length': '10' }))).status).toBe(413);
+    });
+
+    it('trusts a Content-Length above the limit even when the body that follows is small', async () => {
+      const res = await setup({ maxBodyBytes: 200 }).fetch(post(listTools, { 'content-length': '1000' }));
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({ error: 'body_too_large' });
+    });
+
+    it('accepts a Content-Length exactly at the limit', async () => {
+      const body = JSON.stringify(listTools);
+      const handler = setup({ maxBodyBytes: body.length });
+      expect((await handler.fetch(post(body, { 'content-length': String(body.length) }))).status).toBe(200);
     });
 
     it('accepts a body exactly at the limit', async () => {
@@ -143,11 +162,24 @@ describe('createMcpHttpHandler', () => {
       expect((await handler.fetch(post(body))).status).toBe(200);
     });
 
-    it('rejects a body that is not a JSON-RPC message (400)', async () => {
-      const handler = setup();
-      expect((await handler.fetch(post('{nope'))).status).toBe(400);
-      expect((await handler.fetch(post({ hello: 'world' }))).status).toBe(400);
-      expect((await handler.fetch(post([]))).status).toBe(400);
+    it('rejects a body that is not JSON (400 invalid_json)', async () => {
+      const res = await setup().fetch(post('{nope'));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_json' });
+    });
+
+    it.each([
+      ['an object without jsonrpc', { hello: 'world' }],
+      ['an unknown jsonrpc version', { jsonrpc: '1.0', id: 1, method: 'tools/list' }],
+      ['a method that is not a string', { jsonrpc: '2.0', id: 1, method: 5 }],
+      ['a missing method', { jsonrpc: '2.0', id: 1 }],
+      ['an array (no batching)', [listTools]],
+      ['null', null],
+      ['a bare string', 'tools/list'],
+    ])('rejects %s (400 invalid_jsonrpc)', async (_label, body) => {
+      const res = await setup().fetch(post(JSON.stringify(body)));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_jsonrpc' });
     });
   });
 

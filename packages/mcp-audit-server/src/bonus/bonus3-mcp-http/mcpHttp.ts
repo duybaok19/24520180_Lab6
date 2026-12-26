@@ -23,7 +23,8 @@ function reject(status: number, error: string, headers: Record<string, string> =
 }
 
 function isJsonRpcMessage(value: unknown): value is { jsonrpc: '2.0'; method: string } {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  // Mảng (gộp lô) không có khóa jsonrpc nên cũng bị loại ở bước kiểm tra bên dưới.
+  if (typeof value !== 'object' || value === null) return false;
   const message = value as Record<string, unknown>;
   return message.jsonrpc === '2.0' && typeof message.method === 'string';
 }
