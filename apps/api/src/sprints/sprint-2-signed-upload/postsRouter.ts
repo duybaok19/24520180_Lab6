@@ -8,6 +8,7 @@ export interface StoredPost {
   username: string;
   caption: string;
   mediaKey: string;
+  clientRequestId?: string;
   createdAt: Date;
 }
 
@@ -16,11 +17,21 @@ export interface NewPost {
   username: string;
   caption: string;
   mediaKey: string;
+  clientRequestId?: string;
+}
+
+/** Kho báo trùng cặp (authorUid, clientRequestId): có một request khác đã tạo bài này trước. */
+export class DuplicatePostError extends Error {
+  constructor() {
+    super('duplicate_client_request');
+    this.name = 'DuplicatePostError';
+  }
 }
 
 export interface PostsStore {
   create(input: NewPost): Promise<StoredPost>;
   listLatest(limit: number): Promise<StoredPost[]>;
+  findByClientRequestId(authorUid: string, clientRequestId: string): Promise<StoredPost | null>;
 }
 
 export interface PostsRouterDeps {
@@ -35,6 +46,7 @@ const createPostSchema = z.object({
   caption: z.string().trim().min(1).max(500),
   username: z.string().trim().min(1).max(50),
   mediaKey: z.string(),
+  clientRequestId: z.uuid().optional(),
 });
 
 function serialize(post: StoredPost, cdnBaseUrl: string) {
@@ -44,6 +56,7 @@ function serialize(post: StoredPost, cdnBaseUrl: string) {
     username: post.username,
     caption: post.caption,
     mediaUrl: `${cdnBaseUrl.replace(/\/+$/, '')}/${post.mediaKey}`,
+    ...(post.clientRequestId ? { clientRequestId: post.clientRequestId } : {}),
     createdAt: post.createdAt.toISOString(),
   };
 }
@@ -65,13 +78,35 @@ export function createPostsRouter({ verifyToken, store, cdnBaseUrl }: PostsRoute
       res.status(400).json({ error: 'invalid_media_key' });
       return;
     }
-    const created = await store.create({
-      authorUid: uid,
-      username: body.username,
-      caption: body.caption,
-      mediaKey: body.mediaKey,
-    });
-    res.status(201).json(serialize(created, cdnBaseUrl));
+    const { clientRequestId } = body;
+    if (clientRequestId) {
+      // Gửi lại cùng một yêu cầu thì trả đúng bài đã lưu, không ghi thêm dòng nào.
+      const existing = await store.findByClientRequestId(uid, clientRequestId);
+      if (existing) {
+        res.status(200).json(serialize(existing, cdnBaseUrl));
+        return;
+      }
+    }
+    try {
+      const created = await store.create({
+        authorUid: uid,
+        username: body.username,
+        caption: body.caption,
+        mediaKey: body.mediaKey,
+        ...(clientRequestId ? { clientRequestId } : {}),
+      });
+      res.status(201).json(serialize(created, cdnBaseUrl));
+    } catch (error) {
+      // Hai request song song: request thua cuộc đọc lại bài của request thắng thay vì báo lỗi.
+      if (error instanceof DuplicatePostError && clientRequestId) {
+        const winner = await store.findByClientRequestId(uid, clientRequestId);
+        if (winner) {
+          res.status(200).json(serialize(winner, cdnBaseUrl));
+          return;
+        }
+      }
+      throw error;
+    }
   });
 
   return router;
