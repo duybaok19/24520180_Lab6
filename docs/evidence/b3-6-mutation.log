@@ -1,0 +1,9 @@
+CAUGHT   reviewRun.ts: scan failure hidden
+CAUGHT   reviewRun.ts: findings dropped without reviewer
+CAUGHT   reviewRun.ts: model notes dropped
+CAUGHT   reviewRun.ts: prompt not passed
+CAUGHT   reviewRun.ts: error note changed
+CAUGHT   reviewRun.ts: scanner findings downgraded
+CAUGHT   reviewRun.ts: no suggestion
+CAUGHT   reviewRun.ts: line dropped
+CAUGHT   reviewRun.ts: path dropped
