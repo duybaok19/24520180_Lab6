@@ -63,8 +63,9 @@ describe('StreakTracker', () => {
 
   it('describes the gap to the second club from the bottom in words', () => {
     renderTracker(season('L'));
-    expect(screen.getByText(/Xếp thứ 4/)).toBeInTheDocument();
-    expect(screen.getByText(/Cầu Vàng/)).toHaveTextContent('hơn 1 điểm');
+    const gap = screen.getByText(/Xếp thứ 4/);
+    expect(gap).toHaveTextContent('đội xếp thứ hai từ dưới lên: Cầu Vàng');
+    expect(gap).toHaveTextContent('hơn 2 điểm');
   });
 
   it('describes a negative gap and an equal gap differently', () => {
