@@ -17,5 +17,7 @@ jobs:
         run: npm run lint
       - name: Unit and integration tests (Vitest)
         run: npm run test
-      # Bước Playwright (e2e) sẽ được thêm khi có @playwright/test và test e2e ở Sprint 3.
-      # Hiện chưa cài gói này nên gọi `playwright test` sẽ làm CI đỏ vì lỗi cấu hình.
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility audit of the feed (Playwright)
+        run: npm run e2e
