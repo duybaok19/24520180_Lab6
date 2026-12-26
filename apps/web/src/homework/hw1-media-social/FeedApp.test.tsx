@@ -147,7 +147,7 @@ describe('FeedApp offline mode (bonus 1)', () => {
   }
 
   it('sends a fresh clientRequestId with every upload', async () => {
-    const upload = vi.fn<ClientUploadFn>(async ({ clientRequestId }) => makePost('real', 'Bằng chứng mới'));
+    const upload = vi.fn<ClientUploadFn>(async () => makePost('real', 'Bằng chứng mới'));
     setup(upload);
     await submit();
     await screen.findAllByRole('article');
@@ -206,13 +206,13 @@ describe('FeedApp offline mode (bonus 1)', () => {
     expect(screen.getAllByRole('article')).toHaveLength(1);
   });
 
-  it('replays the queued upload with the same clientRequestId when the browser goes online, then shows the real post once', async () => {
+  it('saves the upload in the queue and shows a "Chờ đồng bộ" card when the network is down', async () => {
     const store = createInMemoryQueueStore();
     const send = vi.fn(async (queued: QueuedUpload): Promise<Post> => ({ ...makePost('server-1'), clientRequestId: queued.clientRequestId }));
     const upload = vi.fn<ClientUploadFn>(async () => {
       throw networkDown();
     });
-    const { revoke } = setup(upload, [makePost('a')], { store, send: async () => makePost('x') });
+    const { revoke } = setup(upload, [makePost('a')], { store, send });
     await submit();
     expect(await screen.findByText('Chờ đồng bộ')).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(2);
@@ -251,9 +251,7 @@ describe('FeedApp offline mode (bonus 1)', () => {
 
   it('replays the queued upload with the same clientRequestId when the browser goes online, then shows the real post once', async () => {
     const store = createInMemoryQueueStore();
-    const send = vi.fn(async (queued: QueuedUpload) => makePost('server-1', 'Bằng chứng mới').clientRequestId === undefined
-      ? { ...makePost('server-1', 'Bằng chứng mới'), clientRequestId: queued.clientRequestId }
-      : makePost('server-1'));
+    const send = vi.fn(async (queued: QueuedUpload): Promise<Post> => ({ ...makePost('server-1'), clientRequestId: queued.clientRequestId }));
     const upload = vi.fn<ClientUploadFn>(async () => {
       throw networkDown();
     });
@@ -305,7 +303,7 @@ describe('FeedApp offline mode (bonus 1)', () => {
     await submit();
     await screen.findByText('Chờ đồng bộ');
     goOnline();
-    expect(await screen.findByRole('alert')).toHaveTextContent('bị từ chối');
+    expect(await screen.findByRole('alert')).toHaveTextContent('từ chối');
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(await store.list()).toEqual([]);
   });

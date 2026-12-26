@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { EvidenceUploadForm } from '../sprint-1-evidence-feed/EvidenceUploadForm';
 import type { Post } from '../../types/post';
+import { QueuedForSyncError } from '../../bonus/bonus1-offline/queuedForSync';
 import { UploadError } from './uploadEvidence';
 
 export type UploadFn = (input: { file: File; caption: string; onProgress: (percent: number) => void }) => Promise<Post>;
@@ -10,7 +11,7 @@ interface ImageUploadProps {
   onCreated: (post: Post) => void;
 }
 
-type Status = 'idle' | 'uploading' | 'done';
+type Status = 'idle' | 'uploading' | 'done' | 'queued';
 
 function messageFor(error: unknown): string {
   if (error instanceof UploadError) {
@@ -38,6 +39,10 @@ export function ImageUpload({ upload, onCreated }: ImageUploadProps) {
       setStatus('done');
       onCreated(post);
     } catch (caught) {
+      if (caught instanceof QueuedForSyncError) {
+        setStatus('queued');
+        return;
+      }
       setError(messageFor(caught));
       setStatus('idle');
     }
@@ -55,6 +60,7 @@ export function ImageUpload({ upload, onCreated }: ImageUploadProps) {
   return (
     <div>
       {status === 'done' ? <p role="status">Đã đăng bằng chứng</p> : null}
+      {status === 'queued' ? <p role="status">Đã lưu, sẽ tự gửi khi có mạng</p> : null}
       {error ? <p role="alert">{error}</p> : null}
       <EvidenceUploadForm onSubmit={(form) => void handleSubmit(form)} />
     </div>

@@ -15,4 +15,6 @@ export interface PostProps {
   post: Post;
   onShare?: (post: Post) => void;
   pending?: boolean;
+  /** Đã lưu offline, đang chờ gửi khi có mạng. */
+  queued?: boolean;
 }

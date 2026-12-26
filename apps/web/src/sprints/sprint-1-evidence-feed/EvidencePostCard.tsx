@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PostProps } from './types';
 
-export function EvidencePostCard({ post, onShare, pending = false }: PostProps) {
+export function EvidencePostCard({ post, onShare, pending = false, queued = false }: PostProps) {
   const [liked, setLiked] = useState(false);
   const [verified, setVerified] = useState(false);
 
@@ -14,6 +14,7 @@ export function EvidencePostCard({ post, onShare, pending = false }: PostProps) 
       <img src={post.mediaUrl} alt={post.caption} loading="lazy" />
       <p>{post.caption}</p>
       {pending ? <p>Đang đăng</p> : null}
+      {queued ? <p>Chờ đồng bộ</p> : null}
       <div>
         <button
           type="button"
@@ -38,7 +39,7 @@ export function EvidencePostCard({ post, onShare, pending = false }: PostProps) 
         <button
           type="button"
           aria-label={`Chia sẻ: ${post.caption}`}
-          disabled={pending}
+          disabled={pending || queued}
           onClick={() => {
             onShare?.(post);
           }}

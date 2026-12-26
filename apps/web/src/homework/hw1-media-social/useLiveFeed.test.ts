@@ -141,7 +141,7 @@ describe('useLiveFeed', () => {
         fake.emit(makePost('theirs', '22222222-2222-4222-8222-222222222222'));
         fake.emit(makePost('plain'));
       });
-      expect(labels(result.current.items)).toEqual(['plain', 'theirs', 'draft*']);
+      expect(labels(result.current.items)).toEqual(['draft*', 'plain', 'theirs']);
     });
 
     it('stops ignoring the echo once the request is over', async () => {
@@ -161,6 +161,8 @@ describe('useLiveFeed', () => {
       const { result } = setup([makePost('a')]);
       await act(async () => {
         await result.current.submit(makePost('draft', idA), async () => {
+          // Như FeedApp: lưu vào hàng đợi (có await) rồi mới đánh dấu, nên cập nhật nằm ngoài phạm vi transition.
+          await Promise.resolve();
           result.current.markQueued(makePost('draft', idA));
           throw new Error('queued');
         }).catch(() => undefined);

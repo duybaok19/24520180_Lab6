@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { AuthDialog } from '../../exercises/ex0-1-react19-auth/AuthDialog';
 import { useAuthUser, type Subscribe } from '../../exercises/ex0-1-react19-auth/useAuthUser';
 import type { PusherLike } from '../../exercises/ex0-2-feed-delta/useSocialFeed';
-import type { UploadFn } from '../../sprints/sprint-2-media-upload/ImageUpload';
 import { uploadEvidence, type PutFile } from '../../sprints/sprint-2-media-upload/uploadEvidence';
 import type { Post } from '../../types/post';
-import { FeedApp } from './FeedApp';
+import { FeedApp, type ClientUploadFn } from './FeedApp';
 import { fetchPosts } from './fetchPosts';
 
 export interface RealAppDeps {
@@ -70,11 +69,9 @@ export function RealApp(deps: RealAppDeps) {
   }
   if (load.state !== 'ready') return <p>Đang tải</p>;
 
-  const upload: UploadFn = ({ file, caption, onProgress }) =>
-    uploadEvidence(
-      { file, caption, username: user.email?.split('@')[0] ?? 'người dùng', onProgress },
-      { baseUrl: apiUrl, getToken, fetchFn, putFile },
-    );
+  const username = user.email?.split('@')[0] ?? 'người dùng';
+  const upload: ClientUploadFn = ({ file, caption, clientRequestId, onProgress }) =>
+    uploadEvidence({ file, caption, username, clientRequestId, onProgress }, { baseUrl: apiUrl, getToken, fetchFn, putFile });
 
   return (
     <FeedApp
@@ -82,7 +79,7 @@ export function RealApp(deps: RealAppDeps) {
       stories={[]}
       createPusher={createPusher}
       upload={upload}
-      username={user.email?.split('@')[0] ?? 'người dùng'}
+      username={username}
       createPreviewUrl={createPreviewUrl}
       revokePreviewUrl={revokePreviewUrl}
     />
