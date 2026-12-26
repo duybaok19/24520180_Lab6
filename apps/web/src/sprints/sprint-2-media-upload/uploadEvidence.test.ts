@@ -69,6 +69,14 @@ describe('uploadEvidence', () => {
     expect(progress).toEqual([50, 100]);
   });
 
+  it('uses the real type of the file for both the signature request and the upload', async () => {
+    const { deps, calls, putFile } = setup();
+    const jpeg = new File([Uint8Array.from([0xff, 0xd8, 0xff, 0xe0])], 'a.jpg', { type: 'image/jpeg' });
+    await uploadEvidence({ ...input, file: jpeg }, deps);
+    expect(JSON.parse(String(calls[0]?.init?.body)).contentType).toBe('image/jpeg');
+    expect(putFile.mock.calls[0]?.[0].contentType).toBe('image/jpeg');
+  });
+
   it('saves only the media key, never the bytes, and returns the validated post', async () => {
     const { deps, calls } = setup();
     const post = await uploadEvidence(input, deps);
