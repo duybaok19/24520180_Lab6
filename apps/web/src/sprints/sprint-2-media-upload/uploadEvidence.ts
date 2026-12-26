@@ -39,6 +39,7 @@ export interface UploadInput {
   file: File;
   caption: string;
   username: string;
+  clientRequestId?: string;
   onProgress?: (percent: number) => void;
 }
 
@@ -75,7 +76,7 @@ async function postJson(
 }
 
 export async function uploadEvidence(input: UploadInput, deps: UploadDeps): Promise<Post> {
-  const { file, caption, username, onProgress } = input;
+  const { file, caption, username, onProgress, clientRequestId } = input;
 
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new UploadError('validate', 'Chỉ nhận ảnh JPEG, PNG hoặc WebP');
@@ -104,7 +105,7 @@ export async function uploadEvidence(input: UploadInput, deps: UploadDeps): Prom
   await deps.putFile(put);
 
   const saved = PostSchema.safeParse(
-    await postJson(deps, token, '/api/v2/posts', { caption, username, mediaKey: signed.data.key }, 'save'),
+    await postJson(deps, token, '/api/v2/posts', { caption, username, mediaKey: signed.data.key, ...(clientRequestId ? { clientRequestId } : {}) }, 'save'),
   );
   if (!saved.success) {
     throw new UploadError('save', 'Phản hồi lưu bài không hợp lệ');
