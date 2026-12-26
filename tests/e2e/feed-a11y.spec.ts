@@ -43,9 +43,9 @@ test('stories are real buttons with accessible names and a text badge for verifi
   await expect(page.getByRole('region', { name: 'Dòng sự việc' })).toMatchAriaSnapshot(`
     - list:
       - listitem:
-        - button "Xem diễn biến: Hiệp 1: tình huống tranh cãi"
+        - 'button "Xem diễn biến: Hiệp 1: tình huống tranh cãi"'
       - listitem:
-        - button "Xem diễn biến: Hiệp 2: phát biểu sau trận"
+        - 'button "Xem diễn biến: Hiệp 2: phát biểu sau trận"'
   `);
   await expect(page.getByText('Đã xác minh')).toHaveCount(1);
 });
@@ -61,7 +61,9 @@ test('every button on the page has a non-empty accessible name', async ({ page }
 test('each post card exposes Like and Verify as toggle buttons and Share as a plain button', async ({ page }) => {
   await page.goto('/');
   const card = page.getByRole('article').first();
-  await expect(card.getByRole('button', { pressed: false })).toHaveCount(2);
+  // Playwright coi nút không có aria-pressed là pressed=false, nên đếm thẳng theo thuộc tính.
+  await expect(card.locator('button[aria-pressed]')).toHaveCount(2);
+  await expect(card.getByRole('button')).toHaveCount(3);
   const like = card.getByRole('button', { name: /^Thích/ });
   await like.click();
   await expect(like).toHaveAttribute('aria-pressed', 'true');
