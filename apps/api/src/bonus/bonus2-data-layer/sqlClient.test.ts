@@ -2,11 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { createPrismaSqlClient, type PrismaRaw } from './sqlClient.js';
 
 function fakePrisma() {
-  const prisma = {
+  return {
     $executeRawUnsafe: vi.fn(async (_text: string, ..._values: unknown[]) => 3),
-    $queryRawUnsafe: vi.fn(async (_text: string, ..._values: unknown[]) => [{ a: 1 }] as unknown),
-  };
-  return prisma satisfies PrismaRaw;
+    $queryRawUnsafe: vi.fn(async (_text: string, ..._values: unknown[]) => [{ a: 1 }]),
+  } as unknown as PrismaRaw & { $executeRawUnsafe: ReturnType<typeof vi.fn>; $queryRawUnsafe: ReturnType<typeof vi.fn> };
 }
 
 describe('createPrismaSqlClient', () => {
