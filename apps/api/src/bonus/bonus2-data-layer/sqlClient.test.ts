@@ -30,4 +30,10 @@ describe('createPrismaSqlClient', () => {
     await expect(sql.execute('SELECT $1, $2', ['only-one'])).rejects.toThrow(/placeholder/i);
     await expect(sql.query('SELECT 1', ['unused'])).rejects.toThrow(/placeholder/i);
   });
+
+  it('accepts a placeholder that is used more than once (it is one value)', async () => {
+    const prisma = fakePrisma();
+    await createPrismaSqlClient(prisma).execute('UPDATE t SET a = $1 WHERE b = $1', ['same']);
+    expect(prisma.$executeRawUnsafe).toHaveBeenCalledWith('UPDATE t SET a = $1 WHERE b = $1', 'same');
+  });
 });

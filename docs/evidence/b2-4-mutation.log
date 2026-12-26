@@ -1,0 +1,29 @@
+CAUGHT   sqlClient.ts: execute skips placeholder check
+CAUGHT   sqlClient.ts: query skips placeholder check
+CAUGHT   sqlClient.ts: extra values allowed
+CAUGHT   sqlClient.ts: counts occurrences, not highest index
+CAUGHT   sqlClient.ts: execute: values not spread
+CAUGHT   sqlClient.ts: query: values not spread
+CAUGHT   auditLogRepository.ts: actor not validated as uuid
+CAUGHT   auditLogRepository.ts: action not restricted
+CAUGHT   auditLogRepository.ts: empty target allowed
+CAUGHT   auditLogRepository.ts: target length unbounded
+CAUGHT   auditLogRepository.ts: reason unbounded
+CAUGHT   auditLogRepository.ts: missing reason is undefined, not NULL
+CAUGHT   auditLogRepository.ts: no validation on append
+CAUGHT   auditLogRepository.ts: page size cap too high
+CAUGHT   auditLogRepository.ts: limit 0 allowed
+CAUGHT   auditLogRepository.ts: fractional limit allowed
+CAUGHT   auditLogRepository.ts: oldest first
+CAUGHT   auditLogRepository.ts: wrong filter
+CAUGHT   auditLogRepository.ts: bigint id leaks through
+CAUGHT   auditLogRepository.ts: default page too big
+CAUGHT   userRoleRepository.ts: unknown role not detected
+CAUGHT   userRoleRepository.ts: always reports newly assigned
+CAUGHT   userRoleRepository.ts: not idempotent
+CAUGHT   userRoleRepository.ts: assign: user id not validated
+CAUGHT   userRoleRepository.ts: role name not validated
+CAUGHT   userRoleRepository.ts: empty role name allowed
+CAUGHT   userRoleRepository.ts: role name unbounded
+CAUGHT   userRoleRepository.ts: rolesOf: user id not validated
+CAUGHT   userRoleRepository.ts: roles not sorted
