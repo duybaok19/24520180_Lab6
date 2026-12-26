@@ -15,7 +15,7 @@ export function buildObjectKey(uid: string, contentType: SignRequest['contentTyp
   return `uploads/${uid}/${randomUUID()}.${EXTENSIONS[contentType]}`;
 }
 
-export type SignInput = SignRequest & { key: string };
+export type SignInput = Omit<SignRequest, 'head'> & { key: string };
 export type SignResult = { url: string; key: string; expiresIn: number };
 export type Signer = (input: SignInput) => Promise<SignResult>;
 
