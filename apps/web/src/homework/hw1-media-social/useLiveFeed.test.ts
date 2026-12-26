@@ -102,6 +102,21 @@ describe('useLiveFeed', () => {
       expect(labels(result.current.items)).toEqual(['a']);
     });
 
+    it('stops ignoring a request id once its task has ended, so a broadcast after a lost response still appears', async () => {
+      const { result, fake } = setup([makePost('a')]);
+      await act(async () => {
+        await result.current
+          .submit(makePost('draft', idA), async () => {
+            throw new Error('response lost');
+          })
+          .catch(() => undefined);
+      });
+      act(() => {
+        fake.emit(makePost('real', idA));
+      });
+      expect(labels(result.current.items)).toEqual(['real', 'a']);
+    });
+
     it('never shows the draft and the real post together, even right after the task resolved', async () => {
       const { result } = setup();
       const seen: string[][] = [];

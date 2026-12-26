@@ -1,0 +1,13 @@
+CAUGHT   received: no dedupe by _id
+CAUGHT   received: no in-place replace of queued
+CAUGHT   synced: duplicate when real post already arrived
+CAUGHT   dropped: removes confirmed too
+CAUGHT   pusher echo not ignored
+CAUGHT   pending id never released
+CAUGHT   optimistic draft always added
+CAUGHT   preview never revoked
+CAUGHT   queues non-retryable errors
+CAUGHT   no flush on online
+CAUGHT   preview not tracked for later release
+CAUGHT   share enabled on queued card
+CAUGHT   queued notice missing
