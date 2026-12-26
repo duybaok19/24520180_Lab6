@@ -51,4 +51,11 @@ describe('PostSchema', () => {
     expect(PostSchema.safeParse(null).success).toBe(false);
     expect(PostSchema.safeParse('post').success).toBe(false);
   });
+
+  it('accepts an optional clientRequestId that must be a uuid (bonus 1)', () => {
+    const id = '3f2b8c1e-6a4d-4e0b-9f57-1c2d3e4f5a6b';
+    expect(PostSchema.safeParse({ ...validPost, clientRequestId: id }).data?.clientRequestId).toBe(id);
+    expect(PostSchema.safeParse(validPost).success).toBe(true);
+    expect(PostSchema.safeParse({ ...validPost, clientRequestId: 'abc' }).success).toBe(false);
+  });
 });

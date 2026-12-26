@@ -139,4 +139,19 @@ describe('uploadEvidence', () => {
     }
     expect(putFile.mock.calls[0]?.[0].signal).toBe(controller.signal);
   });
+
+  it('sends the clientRequestId in the save request so a retry cannot create a second post (bonus 1)', async () => {
+    const { deps, calls } = setup();
+    const id = '3f2b8c1e-6a4d-4e0b-9f57-1c2d3e4f5a6b';
+    await uploadEvidence({ ...input, clientRequestId: id }, deps);
+    const save = calls.find((call) => call.url.endsWith('/api/v2/posts'));
+    expect(JSON.parse(String(save?.init?.body))).toMatchObject({ clientRequestId: id });
+  });
+
+  it('does not send the field at all when no clientRequestId is given', async () => {
+    const { deps, calls } = setup();
+    await uploadEvidence(input, deps);
+    const save = calls.find((call) => call.url.endsWith('/api/v2/posts'));
+    expect(JSON.parse(String(save?.init?.body))).not.toHaveProperty('clientRequestId');
+  });
 });
