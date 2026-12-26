@@ -14,4 +14,5 @@ export type StoryProps = z.infer<typeof StorySchema>;
 export interface PostProps {
   post: Post;
   onShare?: (post: Post) => void;
+  pending?: boolean;
 }

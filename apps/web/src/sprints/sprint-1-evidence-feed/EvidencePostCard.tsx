@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import type { PostProps } from './types';
 
-export function EvidencePostCard({ post, onShare }: PostProps) {
+export function EvidencePostCard({ post, onShare, pending = false }: PostProps) {
   const [liked, setLiked] = useState(false);
   const [verified, setVerified] = useState(false);
 
   return (
-    <article>
+    <article aria-busy={pending ? 'true' : undefined}>
       <header>
         <h3>{post.username}</h3>
         <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleDateString('vi-VN')}</time>
       </header>
       <img src={post.mediaUrl} alt={post.caption} loading="lazy" />
       <p>{post.caption}</p>
+      {pending ? <p>Đang đăng</p> : null}
       <div>
         <button
           type="button"
@@ -37,6 +38,7 @@ export function EvidencePostCard({ post, onShare }: PostProps) {
         <button
           type="button"
           aria-label={`Chia sẻ: ${post.caption}`}
+          disabled={pending}
           onClick={() => {
             onShare?.(post);
           }}
