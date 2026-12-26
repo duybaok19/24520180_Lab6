@@ -68,4 +68,12 @@ describe('proposeA11yPatch', () => {
     const hunks = proposeA11yPatch('a.tsx', source).diff.split('\n').filter((line) => line.startsWith('@@'));
     expect(hunks).toHaveLength(2);
   });
+
+  it('merges two nearby changes into one hunk with correct counts', () => {
+    const source = ['<div onClick={a}>A</div>', 'x', 'y', '<div onClick={b}>B</div>', 'z'].join('\n');
+    const diff = proposeA11yPatch('a.tsx', source).diff.split('\n');
+    expect(diff.filter((line) => line.startsWith('@@'))).toEqual(['@@ -1,5 +1,5 @@']);
+    expect(diff.filter((line) => line.startsWith('-') && !line.startsWith('---'))).toHaveLength(2);
+    expect(diff.filter((line) => line.startsWith('+') && !line.startsWith('+++'))).toHaveLength(2);
+  });
 });
