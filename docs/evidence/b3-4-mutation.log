@@ -1,0 +1,24 @@
+CAUGHT   reviewTable.ts: row cap 51
+CAUGHT   reviewTable.ts: row cap 49
+CAUGHT   reviewTable.ts: hidden-rows note off by one
+CAUGHT   reviewTable.ts: hidden count wrong
+CAUGHT   reviewTable.ts: cell cap 201
+CAUGHT   reviewTable.ts: cell cap 199
+CAUGHT   reviewTable.ts: cell cap off by one
+CAUGHT   reviewTable.ts: cell length with ellipsis
+CAUGHT   reviewTable.ts: CR not flattened
+CAUGHT   reviewTable.ts: ampersand not escaped
+CAUGHT   reviewTable.ts: lt not escaped
+CAUGHT   reviewTable.ts: gt not escaped
+CAUGHT   reviewTable.ts: pipe not escaped
+CAUGHT   reviewTable.ts: [ not escaped
+CAUGHT   reviewTable.ts: ] not escaped
+CAUGHT   reviewTable.ts: mention not neutralized
+CAUGHT   reviewTable.ts: path not sanitized
+CAUGHT   reviewTable.ts: severity not sorted
+CAUGHT   reviewTable.ts: path not sorted
+CAUGHT   reviewTable.ts: line not sorted
+CAUGHT   reviewTable.ts: missing line shown as 0
+CAUGHT   reviewTable.ts: no sign-off
+CAUGHT   reviewTable.ts: empty message claims merge
+CAUGHT   reviewTable.ts: labels swapped

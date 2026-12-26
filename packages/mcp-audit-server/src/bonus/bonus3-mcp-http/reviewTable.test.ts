@@ -55,6 +55,11 @@ describe('renderReviewTable', () => {
     expect(out).toContain('&lt;img');
   });
 
+  it('escapes & > and brackets individually, without escaping twice', () => {
+    const out = renderReviewTable([finding({ suggestion: 'a & b > c [d] &lt;' })]);
+    expect(rows(out)[0]).toContain('a &amp; b &gt; c \\[d\\] &amp;lt;');
+  });
+
   it('cannot be tricked into closing the code span around the path', () => {
     const out = renderReviewTable([finding({ path: 'a`b.ts' })]);
     expect(rows(out)[0]).toContain("`a'b.ts`");
