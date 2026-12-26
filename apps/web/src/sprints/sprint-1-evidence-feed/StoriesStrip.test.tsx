@@ -17,8 +17,24 @@ function makeStory(id: string, verified: boolean): StoryProps {
 describe('StoriesStrip', () => {
   it('renders each story as a button with an accessible name', () => {
     render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến a, Đã xác minh' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến b' })).toBeInTheDocument();
+  });
+
+  it('keeps every visible word inside the accessible name (WCAG 2.5.3 label in name)', () => {
+    render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
+    for (const button of screen.getAllByRole('button')) {
+      const visible = button.textContent ?? '';
+      const name = button.getAttribute('aria-label') ?? '';
+      for (const part of [...button.querySelectorAll('span')].map((span) => span.textContent ?? '')) {
+        expect(name, `${visible} / ${name}`).toContain(part);
+      }
+    }
+  });
+
+  it('gives each button a touch target at least 24px tall (WCAG 2.5.8)', () => {
+    render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveStyle({ minHeight: '32px' });
   });
 
   it('marks only verified stories with text, not just colour', () => {
