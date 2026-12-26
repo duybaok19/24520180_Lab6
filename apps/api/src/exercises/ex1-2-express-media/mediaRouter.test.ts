@@ -13,7 +13,9 @@ function setup() {
   return { app, verifyToken, sign };
 }
 
-const validBody = { contentType: 'image/png', size: 2048 };
+const pngHead = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]).toString('base64');
+const htmlHead = Buffer.from('<html><script>').toString('base64');
+const validBody = { contentType: 'image/png', size: 2048, head: pngHead };
 
 describe('POST /api/v2/media/sign', () => {
   it('returns 401 without a token and never signs', async () => {
@@ -35,7 +37,7 @@ describe('POST /api/v2/media/sign', () => {
     const res = await request(app)
       .post('/api/v2/media/sign')
       .set('Authorization', 'Bearer good')
-      .send({ contentType: 'text/html', size: 100 });
+      .send({ contentType: 'text/html', size: 100, head: pngHead });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('validation_failed');
     expect(sign).not.toHaveBeenCalled();
@@ -46,7 +48,29 @@ describe('POST /api/v2/media/sign', () => {
     const res = await request(app)
       .post('/api/v2/media/sign')
       .set('Authorization', 'Bearer good')
-      .send({ contentType: 'image/png', size: 5 * 1024 * 1024 + 1 });
+      .send({ contentType: 'image/png', size: 5 * 1024 * 1024 + 1, head: pngHead });
+    expect(res.status).toBe(400);
+    expect(sign).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 content_mismatch when the file bytes are not the declared type', async () => {
+    const { app, sign } = setup();
+    const res = await request(app)
+      .post('/api/v2/media/sign')
+      .set('Authorization', 'Bearer good')
+      .send({ ...validBody, head: htmlHead });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('content_mismatch');
+    expect(sign).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 content_mismatch when a jpeg is declared as png', async () => {
+    const { app, sign } = setup();
+    const jpegHead = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]).toString('base64');
+    const res = await request(app)
+      .post('/api/v2/media/sign')
+      .set('Authorization', 'Bearer good')
+      .send({ ...validBody, head: jpegHead });
     expect(res.status).toBe(400);
     expect(sign).not.toHaveBeenCalled();
   });
