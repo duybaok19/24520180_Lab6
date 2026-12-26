@@ -1,0 +1,41 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { StoriesStrip } from './StoriesStrip';
+import type { StoryProps } from './types';
+
+function makeStory(id: string, verified: boolean): StoryProps {
+  return {
+    id,
+    title: `Diễn biến ${id}`,
+    imageUrl: `https://cdn.example.com/${id}.jpg`,
+    verified,
+    occurredAt: '2026-12-18T08:00:00.000Z',
+  };
+}
+
+describe('StoriesStrip', () => {
+  it('renders each story as a button with an accessible name', () => {
+    render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến b' })).toBeInTheDocument();
+  });
+
+  it('marks only verified stories with text, not just colour', () => {
+    render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
+    expect(screen.getAllByText('Đã xác minh')).toHaveLength(1);
+  });
+
+  it('calls onSelect with the clicked story', async () => {
+    const onSelect = vi.fn();
+    const story = makeStory('a', true);
+    render(<StoriesStrip stories={[story]} onSelect={onSelect} />);
+    await userEvent.click(screen.getByRole('button', { name: /Diễn biến a/ }));
+    expect(onSelect).toHaveBeenCalledWith(story);
+  });
+
+  it('is a labelled landmark region', () => {
+    render(<StoriesStrip stories={[]} onSelect={() => undefined} />);
+    expect(screen.getByRole('region', { name: 'Dòng sự việc' })).toBeInTheDocument();
+  });
+});
