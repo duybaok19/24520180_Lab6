@@ -7,6 +7,7 @@ import { getScenario } from './homework/hw3-streak-tracker/scenarios';
 import { StreakTracker } from './homework/hw3-streak-tracker/StreakTracker';
 import { readPublicConfig } from './homework/hw1-media-social/readPublicConfig';
 import { RealApp } from './homework/hw1-media-social/RealApp';
+import { createIndexedDbQueueStore } from './bonus/bonus1-offline/indexedDbStore';
 import { createFirebaseAuth } from './lib/firebase';
 import { createPusherFactory } from './lib/pusher';
 import { FeedDemo } from './sprints/sprint-1-evidence-feed/FeedDemo';
@@ -52,6 +53,7 @@ if (route.page === 'tracker') {
         fetchFn={(input, init) => fetch(input, init)}
         createPusher={createPusherFactory(config.pusher)}
         putFile={putFileXhr}
+        offlineStore={createIndexedDbQueueStore()}
         createPreviewUrl={(file) => URL.createObjectURL(file)}
         revokePreviewUrl={(url) => {
           URL.revokeObjectURL(url);

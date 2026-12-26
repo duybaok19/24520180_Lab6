@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { QueueStore } from '../../bonus/bonus1-offline/offlineQueue';
 import { AuthDialog } from '../../exercises/ex0-1-react19-auth/AuthDialog';
 import { useAuthUser, type Subscribe } from '../../exercises/ex0-1-react19-auth/useAuthUser';
 import type { PusherLike } from '../../exercises/ex0-2-feed-delta/useSocialFeed';
 import { uploadEvidence, type PutFile } from '../../sprints/sprint-2-media-upload/uploadEvidence';
 import type { Post } from '../../types/post';
-import { FeedApp, type ClientUploadFn } from './FeedApp';
+import { FeedApp, type ClientUploadFn, type OfflineSupport } from './FeedApp';
 import { fetchPosts } from './fetchPosts';
 
 export interface RealAppDeps {
@@ -17,16 +18,39 @@ export interface RealAppDeps {
   putFile: PutFile;
   createPreviewUrl: (file: File) => string;
   revokePreviewUrl: (url: string) => void;
+  /** Có thì bằng chứng gửi lỗi do mất mạng được lưu lại và tự gửi khi có mạng (thường là IndexedDB). */
+  offlineStore?: QueueStore;
 }
 
 type Load = { state: 'idle' } | { state: 'loading' } | { state: 'ready'; posts: Post[] } | { state: 'error' };
 
 export function RealApp(deps: RealAppDeps) {
-  const { apiUrl, subscribe, getToken, login, fetchFn, createPusher, putFile, createPreviewUrl, revokePreviewUrl } = deps;
+  const { apiUrl, subscribe, getToken, login, fetchFn, createPusher, putFile, createPreviewUrl, revokePreviewUrl, offlineStore } = deps;
   const { user, loading } = useAuthUser(subscribe);
   const [load, setLoad] = useState<Load>({ state: 'idle' });
   const [loginError, setLoginError] = useState(false);
   const signedIn = user !== null;
+  const email = user?.email;
+  const offline = useMemo<OfflineSupport | undefined>(
+    () =>
+      offlineStore
+        ? {
+            store: offlineStore,
+            send: (queued) =>
+              uploadEvidence(
+                {
+                  file: queued.file,
+                  caption: queued.caption,
+                  username: queued.username,
+                  clientRequestId: queued.clientRequestId,
+                  onProgress: () => undefined,
+                },
+                { baseUrl: apiUrl, getToken, fetchFn, putFile },
+              ),
+          }
+        : undefined,
+    [offlineStore, apiUrl, getToken, fetchFn, putFile],
+  );
 
   useEffect(() => {
     if (!signedIn) return;
@@ -69,7 +93,7 @@ export function RealApp(deps: RealAppDeps) {
   }
   if (load.state !== 'ready') return <p>Đang tải</p>;
 
-  const username = user.email?.split('@')[0] ?? 'người dùng';
+  const username = email?.split('@')[0] ?? 'người dùng';
   const upload: ClientUploadFn = ({ file, caption, clientRequestId, onProgress }) =>
     uploadEvidence({ file, caption, username, clientRequestId, onProgress }, { baseUrl: apiUrl, getToken, fetchFn, putFile });
 
@@ -82,6 +106,7 @@ export function RealApp(deps: RealAppDeps) {
       username={username}
       createPreviewUrl={createPreviewUrl}
       revokePreviewUrl={revokePreviewUrl}
+      {...(offline ? { offline } : {})}
     />
   );
 }
