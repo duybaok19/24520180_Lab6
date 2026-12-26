@@ -1,0 +1,44 @@
+CAUGHT   geminiTools.ts: accepts camelCase and dashes
+CAUGHT   geminiTools.ts: name limit 63
+CAUGHT   geminiTools.ts: name limit 100
+CAUGHT   geminiTools.ts: names may start with a digit
+CAUGHT   geminiTools.ts: write tools allowed
+CAUGHT   geminiTools.ts: unmarked tools allowed
+CAUGHT   geminiTools.ts: unsupported keys kept
+CAUGHT   geminiTools.ts: additionalProperties kept
+CAUGHT   geminiTools.ts: $schema kept
+CAUGHT   geminiTools.ts: arrays not cleaned
+CAUGHT   geminiTools.ts: parameter names unchecked
+CAUGHT   geminiTools.ts: bad parameter tool kept
+CAUGHT   geminiTools.ts: missing description undefined
+CAUGHT   geminiTools.ts: missing properties undefined
+CAUGHT   geminiTools.ts: nested schemas not cleaned
+CAUGHT   geminiAgent.ts: round limit 6
+CAUGHT   geminiAgent.ts: round limit 4
+CAUGHT   geminiAgent.ts: no loop limit (worker ran out of memory: the loop never ends)
+CAUGHT   geminiAgent.ts: loop limit off by one
+CAUGHT   geminiAgent.ts: unlisted tools callable
+CAUGHT   geminiAgent.ts: unavailable tool not flagged as error
+CAUGHT   geminiAgent.ts: failed tool not flagged
+CAUGHT   geminiAgent.ts: tool error leaked
+CAUGHT   geminiAgent.ts: truncation off by one
+CAUGHT   geminiAgent.ts: no effective truncation
+CAUGHT   geminiAgent.ts: truncation not marked
+CAUGHT   geminiAgent.ts: interaction not continued
+CAUGHT   geminiAgent.ts: tool call count
+CAUGHT   geminiAgent.ts: array args accepted
+CAUGHT   geminiAgent.ts: missing text undefined
+CAUGHT   geminiAgent.ts: prompt without human sign-off
+CAUGHT   geminiAgent.ts: prompt without untrusted warning
+CAUGHT   geminiClient.ts: interaction not stored
+CAUGHT   geminiClient.ts: system prompt dropped
+CAUGHT   geminiClient.ts: empty tools sent
+CAUGHT   geminiClient.ts: tools never sent
+CAUGHT   geminiClient.ts: no previous_interaction_id
+CAUGHT   geminiClient.ts: text parts joined without newline
+CAUGHT   geminiClient.ts: incomplete calls not filtered
+CAUGHT   geminiClient.ts: non-text parts included
+CAUGHT   geminiClient.ts: missing steps crash
+CAUGHT   geminiClient.ts: raw SDK error leaked
+CAUGHT   geminiClient.ts: missing arguments undefined
+CAUGHT   geminiClient.ts: missing key not detected

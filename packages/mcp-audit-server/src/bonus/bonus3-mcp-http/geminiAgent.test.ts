@@ -157,6 +157,15 @@ describe('createGeminiReviewer', () => {
     expect(callTool).toHaveBeenCalledWith('scan_env_secrets', {});
   });
 
+  it('treats array arguments as an empty object too', async () => {
+    const { reviewer, callTool } = setup([
+      { id: 'i1', functionCalls: [{ id: 'c1', name: 'scan_env_secrets', arguments: [1, 2] as never }] },
+      { id: 'i2', text: 'ok', functionCalls: [] },
+    ]);
+    await reviewer.review('Review');
+    expect(callTool).toHaveBeenCalledWith('scan_env_secrets', {});
+  });
+
   it('returns an empty text when the model gives none', async () => {
     const { reviewer } = setup([{ id: 'i1', functionCalls: [] }]);
     expect((await reviewer.review('Review')).text).toBe('');

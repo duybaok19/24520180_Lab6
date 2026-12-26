@@ -47,7 +47,21 @@ describe('toGeminiTools', () => {
 
   it('gives a tool without parameters an empty object schema, and an empty description when missing', () => {
     const { declarations } = toGeminiTools([tool({ inputSchema: { type: 'object' }, description: undefined })]);
-    expect(declarations[0]).toMatchObject({ description: '', parameters: { type: 'object', properties: {} } });
+    expect(declarations[0]?.description).toBe('');
+    expect(declarations[0]?.parameters).toStrictEqual({ type: 'object', properties: {} });
+  });
+
+  it('cleans schemas that sit inside arrays such as anyOf', () => {
+    const { declarations } = toGeminiTools([
+      tool({
+        inputSchema: {
+          type: 'object',
+          properties: { value: { anyOf: [{ type: 'object', additionalProperties: false, properties: { a_b: { type: 'string' } } }, { type: 'string' }] } },
+        },
+      }),
+    ]);
+    expect(JSON.stringify(declarations[0]?.parameters)).not.toContain('additionalProperties');
+    expect(JSON.stringify(declarations[0]?.parameters)).toContain('a_b');
   });
 
   it('only lets read-only tools through (the reviewer must never be able to write)', () => {

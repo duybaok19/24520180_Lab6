@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createGeminiClient, GeminiError, type InteractionsLike } from './geminiClient.js';
+import { createGeminiClient, createGeminiClientFromEnv, GeminiError, type InteractionsLike } from './geminiClient.js';
 
 function fakeInteractions(response: unknown) {
   const create = vi.fn(async (_params: Record<string, unknown>) => response);
@@ -69,5 +69,33 @@ describe('createGeminiClient', () => {
     expect((failure as Error).message).toBe('Gemini request failed');
     expect(String((failure as Error).stack)).not.toContain('AIzaSy');
     expect((failure as Error).cause).toBeUndefined();
+  });
+
+  it('ignores function_call steps without an id or name, and non-text content', async () => {
+    const { interactions } = fakeInteractions({
+      id: 'i1',
+      status: 'requires_action',
+      steps: [
+        { type: 'function_call', name: 'no_id', arguments: {} },
+        { type: 'function_call', id: 'c2', arguments: {} },
+        { type: 'function_call', id: 'c3', name: 'no_args' },
+        { type: 'model_output', content: [{ type: 'image', text: 'must not appear' }, { type: 'text', text: 'only this' }] },
+      ],
+    });
+    const turn = await createGeminiClient({ interactions }).generate({ model: 'm', system: 's', input: 'x', tools });
+    expect(turn.functionCalls).toEqual([{ id: 'c3', name: 'no_args', arguments: {} }]);
+    expect(turn.text).toBe('only this');
+  });
+});
+
+describe('createGeminiClientFromEnv', () => {
+  it('needs GEMINI_API_KEY and names the variable (never a value) when it is missing or empty', () => {
+    expect(() => createGeminiClientFromEnv({})).toThrow('Missing environment variable GEMINI_API_KEY');
+    expect(() => createGeminiClientFromEnv({ GEMINI_API_KEY: '' })).toThrow('Missing environment variable GEMINI_API_KEY');
+  });
+
+  it('builds a client without making any network call when a key is set', () => {
+    const client = createGeminiClientFromEnv({ GEMINI_API_KEY: 'placeholder-not-a-real-key' });
+    expect(typeof client.generate).toBe('function');
   });
 });
