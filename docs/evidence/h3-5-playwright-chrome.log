@@ -1,0 +1,39 @@
+$ PW_CHANNEL=chrome npx playwright test tests/e2e/streak-tracker.spec.ts   (system Google Chrome, cloud container)
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/streak-tracker.spec.ts:20:3 › streak edge cases › three losses in a row after a draw: current streak is 3 (967ms)
+  ✓  2 [chromium] › tests/e2e/streak-tracker.spec.ts:27:3 › streak edge cases › a draw in the middle splits the run: current 2, longest 3 (554ms)
+  ✓  3 [chromium] › tests/e2e/streak-tracker.spec.ts:34:3 › streak edge cases › a win after the losses resets the current streak to 0 (548ms)
+  ✓  4 [chromium] › tests/e2e/streak-tracker.spec.ts:41:3 › streak edge cases › before any match is played the page says so instead of showing 0 (516ms)
+  ✓  5 [chromium] › tests/e2e/streak-tracker.spec.ts:46:3 › streak edge cases › an unknown scenario falls back to the default data (540ms)
+  ✓  6 [chromium] › tests/e2e/streak-tracker.spec.ts:53:3 › standings › shows the gap to the second club from the bottom (528ms)
+  ✓  7 [chromium] › tests/e2e/streak-tracker.spec.ts:58:3 › standings › the table is named and exactly one row is marked as the current club (534ms)
+  ✓  8 [chromium] › tests/e2e/streak-tracker.spec.ts:67:3 › accessibility › page has one h1, no console problems, and a stable aria snapshot (557ms)
+  ✓  9 [chromium] › tests/e2e/streak-tracker.spec.ts:86:3 › accessibility › a fan reaction can be opened with the keyboard and is announced (621ms)
+
+  9 passed (7.6s)
+
+$ e2e mutation 1: a draw no longer breaks the streak (streak.ts)
+  ✘  1 [chromium] › tests/e2e/streak-tracker.spec.ts:20:3 › streak edge cases › three losses in a row after a draw: current streak is 3 (5.7s)
+  ✘  2 [chromium] › tests/e2e/streak-tracker.spec.ts:27:3 › streak edge cases › a draw in the middle splits the run: current 2, longest 3 (5.7s)
+  ✘  5 [chromium] › tests/e2e/streak-tracker.spec.ts:46:3 › streak edge cases › an unknown scenario falls back to the default data (5.5s)
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+  3 failed
+  6 passed (23.7s)
+$ e2e mutation 2: club row not marked with aria-current (StreakTracker.tsx)
+  ✘  7 [chromium] › tests/e2e/streak-tracker.spec.ts:58:3 › standings › the table is named and exactly one row is marked as the current club (5.6s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+  8 passed (12.3s)
+$ e2e mutation 3: live region role removed (StreakTracker.tsx)
+  ✘  1 [chromium] › tests/e2e/streak-tracker.spec.ts:20:3 › streak edge cases › three losses in a row after a draw: current streak is 3 (5.7s)
+  ✘  2 [chromium] › tests/e2e/streak-tracker.spec.ts:27:3 › streak edge cases › a draw in the middle splits the run: current 2, longest 3 (5.6s)
+  ✘  3 [chromium] › tests/e2e/streak-tracker.spec.ts:34:3 › streak edge cases › a win after the losses resets the current streak to 0 (5.7s)
+  ✘  4 [chromium] › tests/e2e/streak-tracker.spec.ts:41:3 › streak edge cases › before any match is played the page says so instead of showing 0 (5.6s)
+  ✘  5 [chromium] › tests/e2e/streak-tracker.spec.ts:46:3 › streak edge cases › an unknown scenario falls back to the default data (5.7s)
+  ✘  8 [chromium] › tests/e2e/streak-tracker.spec.ts:67:3 › accessibility › page has one h1, no console problems, and a stable aria snapshot (5.6s)
+    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toContainText(expected) failed

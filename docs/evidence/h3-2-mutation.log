@@ -1,0 +1,47 @@
+$ mutation: draw worth 3 points
+     × awards 3 points for a win, 1 for a draw and 0 for a loss 6ms
+     × gives a draw less than a win even with more matches played 1ms
+     × reports the position and the points gap to the second club from the bottom 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: goal difference tiebreak removed
+      Tests  16 passed (16)
+$ mutation: goals scored tiebreak removed
+     × breaks a points tie by goal difference, then goals scored, then name 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: name tiebreak removed
+     × breaks a points tie by goal difference, then goals scored, then name 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: sorted ascending by points
+     × orders by points first 4ms
+     × gives a draw less than a win even with more matches played 1ms
+     × reports the position and the points gap to the second club from the bottom 1ms
+     × gives a delta of 0 when the club is itself second from the bottom 1ms
+$ mutation: gap uses the last club instead of second from bottom
+     × reports the position and the points gap to the second club from the bottom 4ms
+     × gives a delta of 0 when the club is itself second from the bottom 1ms
+     × gives a negative delta for the last club 1ms
+     × works with exactly two teams, where second from the bottom is the top team 0ms
+$ mutation: delta sign flipped
+     × reports the position and the points gap to the second club from the bottom 4ms
+     × gives a negative delta for the last club 1ms
+     × works with exactly two teams, where second from the bottom is the top team 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: needs only one team
+      Tests  16 passed (16)
+$ mutation: negative goals allowed
+     × rejects {"name":"A","won":-1,"drawn":0,"lost":0,"goalsFor":0,"goalsAgainst":0} 3ms
+     × rejects {"name":"A","won":0,"drawn":0,"lost":0,"goalsFor":-1,"goalsAgainst":0} 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 14 passed (16)
+$ mutation: fractional counts allowed
+     × rejects {"name":"A","won":1.5,"drawn":0,"lost":0,"goalsFor":0,"goalsAgainst":0} 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation (again, stronger test): goal difference tiebreak removed
+     × breaks a points tie by goal difference, then goals scored, then name 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+
+(mutation 'needs only one team' was an equivalent mutant: for fewer than 2 teams table[length-2] is undefined, so the explicit guard was dead code and was removed)

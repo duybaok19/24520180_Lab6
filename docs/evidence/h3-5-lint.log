@@ -1,0 +1,18 @@
+$ npm run lint
+
+> 24520180-lab6@0.1.0 lint
+> npm run lint --workspaces --if-present
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+
+> @lab6/web@0.1.0 lint
+> eslint .
+
+
+> @lab6/mcp-audit-server@0.1.0 lint
+> eslint .
+
+[exit 0]

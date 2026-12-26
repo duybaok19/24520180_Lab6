@@ -1,0 +1,16 @@
+$ npm run test -w @lab6/web -- src/homework/hw3-streak-tracker/streak.test.ts
+
+> @lab6/web@0.1.0 test
+> vitest run src/homework/hw3-streak-tracker/streak.test.ts
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/web
+
+ ✓ src/homework/hw3-streak-tracker/streak.test.ts (18 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  14:48:23
+   Duration  382ms (environment 69%, setup 12%, import 9%, transform 7%, tests 2%, worker 1%)
+
+[exit 0]

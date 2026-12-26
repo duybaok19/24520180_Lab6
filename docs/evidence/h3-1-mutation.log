@@ -1,0 +1,33 @@
+$ mutation: draw no longer breaks the streak
+     × is 0 when the latest match is a win or a draw 3ms
+     × is broken by a draw in the middle 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 16 passed (18)
+$ mutation: no sorting (input order trusted)
+     × does not depend on the order of the input and does not mutate it 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+$ mutation: sorts the caller's array in place
+     × does not depend on the order of the input and does not mutate it 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+$ mutation: longest never reset by a non-loss
+     × finds the longest run, not the current one 3ms
+     × finds a run that ends the season 1ms
+     × treats a draw as the end of a run 0ms
+     × sorts by date before counting 0ms
+$ mutation: longest ignores the run that ends the season
+     × finds the longest run, not the current one 3ms
+     × finds a run that ends the season 1ms
+     × treats a draw as the end of a run 0ms
+     × sorts by date before counting 0ms
+$ mutation: off by one in current streak
+     × counts consecutive losses ending at the latest match 3ms
+     × is broken by a draw in the middle 0ms
+     × counts a season made only of losses 0ms
+     × does not depend on the order of the input and does not mutate it 0ms
+$ mutation: schema accepts any string result
+     × rejects {"playedAt":"2026-03-01T12:00:00Z","result":"X"} 3ms
+     × rejects {"playedAt":"2026-03-01T12:00:00Z","result":"l"} 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 16 passed (18)

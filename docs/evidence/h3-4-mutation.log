@@ -1,0 +1,24 @@
+$ mutation: draw-breaks has no draw
+     × draw-breaks has the documented streaks 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 13 passed (14)
+$ mutation: unknown name does not fall back
+     × falls back to the default dataset for an unknown or missing name 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 13 passed (14)
+$ mutation: club result mapping wrong (draw counted as loss)
+     × streak-3 has the documented streaks 3ms
+     × draw-breaks has the documented streaks 0ms
+     × streak-3 keeps the club near the bottom so the gap is shown 2ms
+$ mutation: http image url
+     × uses only fictional clubs and https image urls 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 13 passed (14)
+$ mutation: prefix match only
+     × opens the tracker for #/tracker, with or without a scenario 5ms
+     × opens the feed for anything else 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: scenario param ignored
+     × opens the tracker for #/tracker, with or without a scenario 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 13 passed (14)

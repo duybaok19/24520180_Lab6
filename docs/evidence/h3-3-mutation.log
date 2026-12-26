@@ -1,0 +1,43 @@
+$ mutation: status is not a live region
+     × announces the current and longest losing streak in a live status region 37ms
+     × shows 0 after a draw ends the streak 20ms
+     × says there are no matches yet instead of a misleading 0 15ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: club row not marked
+     × marks only the club row with aria-current 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: every row marked current
+     × marks only the club row with aria-current 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: caption removed
+     × renders an accessible standings table with a caption and column headers 33ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: column scope removed
+     × renders an accessible standings table with a caption and column headers 13ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: ahead/behind wording swapped
+     × describes the gap to the second club from the bottom in words 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: equal gap reads as ahead
+      Tests  10 passed (10)
+$ mutation: empty season hides the message
+     × says there are no matches yet instead of a misleading 0 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: heading level changed to h2
+     × has exactly one h1 naming the club 68ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation: selected reaction not announced
+     × lets people open a fan reaction and announces which one is shown 27ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)
+$ mutation (again): equal gap reads as ahead
+     × says "bằng điểm" when the club is itself second from the bottom 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 10 passed (11)
