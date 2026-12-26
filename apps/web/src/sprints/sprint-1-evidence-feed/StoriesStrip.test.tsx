@@ -32,9 +32,9 @@ describe('StoriesStrip', () => {
     }
   });
 
-  it('gives each button a touch target at least 24px tall (WCAG 2.5.8)', () => {
+  it('gives each button a 44px touch target (WCAG 2.5.5 and the European Accessibility Act)', () => {
     render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
-    for (const button of screen.getAllByRole('button')) expect(button).toHaveStyle({ minHeight: '32px' });
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveStyle({ minHeight: '44px', minWidth: '44px' });
   });
 
   it('marks only verified stories with text, not just colour', () => {

@@ -93,13 +93,14 @@ test.describe('accessibility', () => {
   });
 });
 
-test('every story button is at least 24px tall (WCAG 2.5.8 target size)', async ({ page }) => {
+test('every button is at least 44x44 (WCAG 2.5.5 / EAA)', async ({ page }) => {
   await open(page);
   const buttons = page.getByRole('button');
   const count = await buttons.count();
   expect(count).toBeGreaterThan(0);
   for (let i = 0; i < count; i += 1) {
     const box = await buttons.nth(i).boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
 });
