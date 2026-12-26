@@ -17,7 +17,7 @@ function makeStory(id: string, verified: boolean): StoryProps {
 describe('StoriesStrip', () => {
   it('renders each story as a button with an accessible name', () => {
     render(<StoriesStrip stories={[makeStory('a', true), makeStory('b', false)]} onSelect={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến a, Đã xác minh' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến a Đã xác minh' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xem diễn biến: Diễn biến b' })).toBeInTheDocument();
   });
 
@@ -26,9 +26,9 @@ describe('StoriesStrip', () => {
     for (const button of screen.getAllByRole('button')) {
       const visible = button.textContent ?? '';
       const name = button.getAttribute('aria-label') ?? '';
-      for (const part of [...button.querySelectorAll('span')].map((span) => span.textContent ?? '')) {
-        expect(name, `${visible} / ${name}`).toContain(part);
-      }
+      // Lighthouse so cả cụm chữ hiển thị (đã chuẩn hóa khoảng trắng) với tên trợ năng, nên hai nhãn phải cách nhau bằng khoảng trắng.
+      expect(visible).not.toMatch(/\S(?=Đã xác minh)/);
+      expect(name, `${visible} / ${name}`).toContain(visible.replace(/\s+/g, ' ').trim());
     }
   });
 
