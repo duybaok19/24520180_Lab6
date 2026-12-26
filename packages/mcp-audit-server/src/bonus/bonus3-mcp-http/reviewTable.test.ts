@@ -104,4 +104,35 @@ describe('renderReviewTable', () => {
     }
     expect(SIGN_OFF_LINE).toContain('Cần người duyệt xác nhận');
   });
+
+  describe('model notes', () => {
+    it('adds the notes as a quoted block, labelled as not yet checked by a person, before the sign-off', () => {
+      const out = renderReviewTable([finding()], { notes: 'Dòng một\nDòng hai' });
+      expect(out).toContain('### Nhận xét của mô hình (chưa có người kiểm chứng)');
+      expect(out).toContain('> Dòng một\n> Dòng hai');
+      expect(out.indexOf('> Dòng hai')).toBeLessThan(out.indexOf(SIGN_OFF_LINE));
+      expect(out.trimEnd().endsWith(SIGN_OFF_LINE)).toBe(true);
+    });
+
+    it('omits the section for blank or missing notes', () => {
+      expect(renderReviewTable([finding()], { notes: '  \n ' })).not.toContain('Nhận xét của mô hình');
+      expect(renderReviewTable([finding()])).not.toContain('Nhận xét của mô hình');
+    });
+
+    it('neutralizes mentions and HTML in the notes and cuts them at 2000 characters', () => {
+      const out = renderReviewTable([], { notes: `@octocat <b>x</b> ${'z'.repeat(3000)}` });
+      expect(out).not.toContain('@octocat');
+      expect(out).not.toContain('<b>');
+      const quoted = out.split('\n').find((line) => line.startsWith('> ')) ?? '';
+      expect(quoted.length).toBeLessThanOrEqual(2 + 2000 + 40);
+      expect(out).toContain('…');
+    });
+
+    it('keeps a block quote from being closed or turned into a heading by a hostile line', () => {
+      const out = renderReviewTable([], { notes: '# Heading\n---\n```\ncode' });
+      for (const line of out.split('\n').filter((l) => l.includes('Heading') || l.includes('code') || l === '> ---')) {
+        expect(line.startsWith('> ')).toBe(true);
+      }
+    });
+  });
 });
