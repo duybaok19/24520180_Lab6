@@ -14,7 +14,7 @@ export function StoriesStrip({ stories, onSelect }: StoriesStripProps) {
             <button
               type="button"
               // Tên trợ năng phải chứa mọi chữ đang hiển thị (WCAG 2.5.3), kể cả nhãn "Đã xác minh".
-              aria-label={`Xem diễn biến: ${story.title}${story.verified ? ', Đã xác minh' : ''}`}
+              aria-label={`Xem diễn biến: ${story.title}${story.verified ? ' Đã xác minh' : ''}`}
               // Vùng chạm tối thiểu 24px theo WCAG 2.5.8; dùng 32px cho thoải mái.
               style={{ minHeight: '32px' }}
               onClick={() => {
@@ -23,7 +23,12 @@ export function StoriesStrip({ stories, onSelect }: StoriesStripProps) {
             >
               <img src={story.imageUrl} alt="" loading="lazy" />
               <span>{story.title}</span>
-              {story.verified ? <span>Đã xác minh</span> : null}
+              {story.verified ? (
+                <>
+                  {' '}
+                  <span>Đã xác minh</span>
+                </>
+              ) : null}
             </button>
           </li>
         ))}

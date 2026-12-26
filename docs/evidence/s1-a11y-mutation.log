@@ -11,3 +11,11 @@ $ mutation: touch target only 16px
      × gives each button a touch target at least 24px tall (WCAG 2.5.8) 8ms
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
       Tests  1 failed | 5 passed (6)
+$ mutation: comma between title and badge in the accessible name
+     × renders each story as a button with an accessible name 51ms
+     × keeps every visible word inside the accessible name (WCAG 2.5.3 label in name) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: badge glued to the title (no space)
+     × keeps every visible word inside the accessible name (WCAG 2.5.3 label in name) 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)

@@ -43,7 +43,7 @@ test('stories are real buttons with accessible names and a text badge for verifi
   await expect(page.getByRole('region', { name: 'Dòng sự việc' })).toMatchAriaSnapshot(`
     - list:
       - listitem:
-        - 'button "Xem diễn biến: Hiệp 1: tình huống tranh cãi"'
+        - 'button "Xem diễn biến: Hiệp 1: tình huống tranh cãi Đã xác minh"'
       - listitem:
         - 'button "Xem diễn biến: Hiệp 2: phát biểu sau trận"'
   `);
