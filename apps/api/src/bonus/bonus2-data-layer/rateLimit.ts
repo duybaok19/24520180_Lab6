@@ -74,7 +74,8 @@ export function createSlidingWindowLimiter({ store, limit, windowMs, now }: Slid
       return {
         allowed: estimate <= limit,
         remaining: Math.max(0, Math.floor(limit - estimate)),
-        retryAfterSeconds: Math.max(1, Math.ceil((windowMs - elapsed) / 1000)),
+        // elapsed < windowMs nên phần dư luôn dương và ceil cho ít nhất 1 giây.
+        retryAfterSeconds: Math.ceil((windowMs - elapsed) / 1000),
       };
     },
   };

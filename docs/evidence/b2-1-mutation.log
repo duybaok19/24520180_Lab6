@@ -1,0 +1,15 @@
+CAUGHT   store: expiry off by one
+CAUGHT   store: ttl doubled
+CAUGHT   store: ttl renewed on every incr
+CAUGHT   limiter: accepts limit 0
+CAUGHT   limiter: accepts fractional window
+CAUGHT   limiter: ignores previous window
+CAUGHT   limiter: previous window not weighted
+CAUGHT   limiter: off by one at the limit
+CAUGHT   limiter: remaining rounding
+CAUGHT   limiter: retryAfter floor
+CAUGHT   limiter: key lives one window only
+CAUGHT   middleware: no Retry-After
+CAUGHT   middleware: wrong status
+CAUGHT   middleware: silent fail-open
+CAUGHT   middleware: fail-closed

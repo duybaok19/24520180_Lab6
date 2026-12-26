@@ -64,7 +64,10 @@ describe('createSlidingWindowLimiter', () => {
     for (let i = 0; i < 3; i += 1) await limiter.check('u');
     time.set(1500);
     // Nửa cửa sổ trước còn tính 3 * 0.5 = 1.5; yêu cầu này là 1 => 2.5 <= 3 nên được phép.
-    expect((await limiter.check('u')).allowed).toBe(true);
+    const inside = await limiter.check('u');
+    expect(inside.allowed).toBe(true);
+    // Ước lượng 2.5 trên hạn mức 3: còn 0,5 lượt nên làm tròn xuống thành 0, không thành 1.
+    expect(inside.remaining).toBe(0);
     // Yêu cầu tiếp theo: 1.5 + 2 = 3.5 > 3 nên bị chặn. Cửa sổ cố định sẽ cho phép thêm 2 yêu cầu ở đây.
     expect((await limiter.check('u')).allowed).toBe(false);
   });
@@ -99,6 +102,7 @@ describe('createSlidingWindowLimiter', () => {
     expect(() => createSlidingWindowLimiter({ store, limit: 0, windowMs: 1000, now: () => 0 })).toThrow();
     expect(() => createSlidingWindowLimiter({ store, limit: 1.5, windowMs: 1000, now: () => 0 })).toThrow();
     expect(() => createSlidingWindowLimiter({ store, limit: 1, windowMs: 0, now: () => 0 })).toThrow();
+    expect(() => createSlidingWindowLimiter({ store, limit: 1, windowMs: 1.5, now: () => 0 })).toThrow();
   });
 });
 
