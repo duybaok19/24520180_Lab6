@@ -1,3 +1,5 @@
+import { AppErrorBoundary } from './lib/AppErrorBoundary';
+import { initObservability } from './lib/observability';
 import { mountApp } from './exercises/ex0-1-react19-auth/mountApp';
 import { parseRoute } from './homework/hw3-streak-tracker/route';
 import { getScenario } from './homework/hw3-streak-tracker/scenarios';
@@ -13,31 +15,47 @@ import { putFileXhr } from './sprints/sprint-2-media-upload/putFileXhr';
 const config = readPublicConfig(import.meta.env);
 const route = parseRoute(window.location.hash);
 
+// Không có VITE_SENTRY_DSN thì bỏ qua (chạy local, CI, demo). Mọi giao diện đều nằm trong AppErrorBoundary.
+initObservability(import.meta.env);
+const root = document.getElementById('root');
+
 // Đổi hash (ví dụ chuyển ?scenario=) thì tải lại trang để dựng đúng bộ dữ liệu.
 window.addEventListener('hashchange', () => {
   window.location.reload();
 });
 
 if (route.page === 'tracker') {
-  mountApp(document.getElementById('root'), <StreakTracker {...getScenario(route.scenario)} />);
+  mountApp(
+    root,
+    <AppErrorBoundary>
+      <StreakTracker {...getScenario(route.scenario)} />
+    </AppErrorBoundary>,
+  );
 } else if (!config) {
-  mountApp(document.getElementById('root'), <FeedDemo />);
+  mountApp(
+    root,
+    <AppErrorBoundary>
+      <FeedDemo />
+    </AppErrorBoundary>,
+  );
 } else {
   const auth = createFirebaseAuth(config.firebase);
   mountApp(
-    document.getElementById('root'),
-    <RealApp
-      apiUrl={config.apiUrl}
-      subscribe={auth.subscribe}
-      getToken={auth.getToken}
-      login={auth.login}
-      fetchFn={(input, init) => fetch(input, init)}
-      createPusher={createPusherFactory(config.pusher)}
-      putFile={putFileXhr}
-      createPreviewUrl={(file) => URL.createObjectURL(file)}
-      revokePreviewUrl={(url) => {
-        URL.revokeObjectURL(url);
-      }}
-    />,
+    root,
+    <AppErrorBoundary>
+      <RealApp
+        apiUrl={config.apiUrl}
+        subscribe={auth.subscribe}
+        getToken={auth.getToken}
+        login={auth.login}
+        fetchFn={(input, init) => fetch(input, init)}
+        createPusher={createPusherFactory(config.pusher)}
+        putFile={putFileXhr}
+        createPreviewUrl={(file) => URL.createObjectURL(file)}
+        revokePreviewUrl={(url) => {
+          URL.revokeObjectURL(url);
+        }}
+      />
+    </AppErrorBoundary>,
   );
 }

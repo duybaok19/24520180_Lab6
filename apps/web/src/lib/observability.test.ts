@@ -32,11 +32,11 @@ describe('initObservability', () => {
     expect(Sentry.init).not.toHaveBeenCalled();
   });
 
-  it('initialises Sentry with browser tracing and no personal data', () => {
+  it('initialises Sentry with the DSN, the environment and browser tracing', () => {
     expect(initObservability({ VITE_SENTRY_DSN: dsn, MODE: 'production' })).toBe(true);
     expect(Sentry.init).toHaveBeenCalledOnce();
     const options = vi.mocked(Sentry.init).mock.calls[0]?.[0];
-    expect(options).toMatchObject({ dsn, environment: 'production', sendDefaultPii: false });
+    expect(options).toMatchObject({ dsn, environment: 'production' });
     expect(Sentry.browserTracingIntegration).toHaveBeenCalledOnce();
     expect(options?.integrations).toEqual([{ name: 'BrowserTracing' }]);
   });

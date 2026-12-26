@@ -1,0 +1,36 @@
+$ mutation: init even without a valid DSN
+     × does nothing and reports false when the DSN is undefined 4ms
+     × does nothing and reports false when the DSN is "" 1ms
+     × does nothing and reports false when the DSN is "   " 1ms
+$ mutation: http DSN accepted
+     × does nothing for a DSN that is not an https url, instead of crashing the app 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: CLS recorded in milliseconds (the slide's mistake)
+     × records CLS as a unitless score, not milliseconds 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: NaN accepted
+     × ignores unknown metrics and values that are not finite numbers 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: negative accepted
+     × ignores unknown metrics and values that are not finite numbers 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: traces propagated to every origin
+     × only propagates trace headers to localhost and to our own API origin 4ms
+     × propagates to localhost only when no API url is configured 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+$ mutation: production samples everything
+     × samples every trace in development but only a fraction in production 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: browser tracing missing
+     × initialises Sentry with the DSN, the environment and browser tracing 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
+$ mutation: fallback has no alert role
+     × shows an accessible alert instead of a blank page when a child throws, without leaking the error text 42ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 15 passed (16)
