@@ -128,6 +128,16 @@ describe('renderReviewTable', () => {
       expect(out).toContain('…');
     });
 
+    it('keeps 2000 characters whole and cuts 2001 to 1999 plus an ellipsis', () => {
+      expect(renderReviewTable([], { notes: 'n'.repeat(2000) })).toContain(`> ${'n'.repeat(2000)}\n`);
+      expect(renderReviewTable([], { notes: 'n'.repeat(2001) })).toContain(`> ${'n'.repeat(1999)}…\n`);
+    });
+
+    it('quotes every line, whatever the line ending', () => {
+      const out = renderReviewTable([], { notes: 'a\rb\r\nc' });
+      expect(out).toContain('> a\n> b\n> c\n');
+    });
+
     it('keeps a block quote from being closed or turned into a heading by a hostile line', () => {
       const out = renderReviewTable([], { notes: '# Heading\n---\n```\ncode' });
       for (const line of out.split('\n').filter((l) => l.includes('Heading') || l.includes('code') || l === '> ---')) {
