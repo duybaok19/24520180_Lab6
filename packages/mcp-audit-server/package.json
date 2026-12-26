@@ -7,6 +7,7 @@
     "start": "tsx src/server.ts",
     "start:dev-agent": "tsx src/dev-agent-server.ts",
     "start:http": "tsx src/http-server.ts",
+    "review:pr": "tsx src/review-pr.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run"

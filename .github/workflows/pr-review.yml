@@ -1,0 +1,85 @@
+name: PR review agent (read-only)
+
+# Chỉ dùng sự kiện `pull_request` (không dùng biến thể chạy với bí mật của kho gốc): mã của PR chạy với token chỉ-đọc và không có bí mật khi PR đến từ fork.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview-checks:
+    # Không dùng bí mật nào; chạy được cả với PR từ fork.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility snapshots and LCP/INP budget against the production build (preview)
+        run: npm run e2e
+        env:
+          E2E_PREVIEW: '1'
+      - name: Upload Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  review:
+    # Bí mật chỉ tồn tại với PR cùng kho; PR từ fork bỏ qua job này.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    needs: preview-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the review table (read-only tools only)
+        run: npm run review:pr -w @lab6/mcp-audit-server -- "$GITHUB_WORKSPACE" "$RUNNER_TEMP/review.md"
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Post or update the review comment (a human still has to review and approve)
+        uses: actions/github-script@v7
+        env:
+          REVIEW_FILE: ${{ runner.temp }}/review.md
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- lab6-pr-review -->';
+            const body = `${marker}\n${fs.readFileSync(process.env.REVIEW_FILE, 'utf8')}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body && c.body.startsWith(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
