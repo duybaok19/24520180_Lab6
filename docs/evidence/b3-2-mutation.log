@@ -1,0 +1,15 @@
+CAUGHT   binds all interfaces
+CAUGHT   stream limit off by one
+CAUGHT   body never read
+CAUGHT   Host header ignored (rebinding)
+CAUGHT   origin shape not validated
+CAUGHT   empty entries kept
+CAUGHT   entries not trimmed
+SURVIVED connections not closed
+SURVIVED gate not closed
+CAUGHT   status always 200
+CAUGHT   real port not reported
+
+# Ghi chú: hai đột biến còn sống là tương đương về hành vi quan sát được trong test này:
+# - closeAllConnections(): Node >= 19 đã tự đóng kết nối rảnh khi server.close(); dòng này chỉ có tác dụng với luồng SSE đang mở.
+# - gate.close(): chỉ hủy các trao đổi đang chạy của SDK; test không giữ trao đổi nào mở.

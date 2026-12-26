@@ -18,8 +18,8 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function start(allowedOrigins: string[] = ['https://app.example.com']) {
-  running = await startMcpHttpServer({ createServer: pingServer, allowedOrigins, port: 0 });
+async function start(allowedOrigins: string[] = ['https://app.example.com'], maxBodyBytes?: number) {
+  running = await startMcpHttpServer({ createServer: pingServer, allowedOrigins, port: 0, ...(maxBodyBytes ? { maxBodyBytes } : {}) });
   return running;
 }
 
@@ -79,6 +79,13 @@ describe('startMcpHttpServer', () => {
     const server = await start();
     const res = await fetch(`http://127.0.0.1:${server.port}/mcp`, { method: 'POST', headers, body: 'x'.repeat(200_000) });
     expect(res.status).toBe(413);
+  });
+
+  it('accepts a body of exactly the limit and refuses one byte more', async () => {
+    const server = await start(['https://app.example.com'], listTools.length);
+    const url = `http://127.0.0.1:${server.port}/mcp`;
+    expect((await fetch(url, { method: 'POST', headers, body: listTools })).status).toBe(200);
+    expect((await fetch(url, { method: 'POST', headers, body: `${listTools} ` })).status).toBe(413);
   });
 
   it('close() stops accepting connections', async () => {
