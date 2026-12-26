@@ -1,11 +1,13 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import type { Signer } from '../../exercises/ex1-2-express-media/presign.js';
+import { createInMemoryRateLimitStore, createSlidingWindowLimiter } from '../../bonus/bonus2-data-layer/rateLimit.js';
 import { createV2App } from './app.js';
 import type { PostsStore } from './postsRouter.js';
 
-function setup(extra: { allowedOrigins?: string[] } = {}) {
+function setup(extra: Partial<Pick<Parameters<typeof createV2App>[0], 'allowedOrigins' | 'rateLimiter'>> = {}) {
   const verifyToken = vi.fn(async (token: string) => {
+    if (token === 'other') return { uid: 'user-2' };
     if (token !== 'good') throw new Error('bad token');
     return { uid: 'user-1' };
   });
@@ -79,6 +81,51 @@ describe('createV2App', () => {
         .set('Origin', 'https://evil.example.net')
         .set('Access-Control-Request-Method', 'POST');
       expect(bad.status).toBe(403);
+    });
+  });
+
+  describe('rate limit on the signing route (bonus 2)', () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]).toString('base64');
+    const makeLimiter = (limit: number) =>
+      createSlidingWindowLimiter({ store: createInMemoryRateLimitStore(() => 0), limit, windowMs: 60_000, now: () => 0 });
+    const sign = (app: ReturnType<typeof setup>['app'], token = 'good') =>
+      request(app)
+        .post('/api/v2/media/sign')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ contentType: 'image/png', size: 100, head: png });
+
+    it('answers 429 with Retry-After after the limit, without calling the signer again', async () => {
+      const { app, sign: signer } = setup({ rateLimiter: makeLimiter(2) });
+      expect((await sign(app)).status).toBe(200);
+      expect((await sign(app)).status).toBe(200);
+      const blocked = await sign(app);
+      expect(blocked.status).toBe(429);
+      expect(blocked.body).toEqual({ error: 'rate_limited' });
+      expect(Number(blocked.headers['retry-after'])).toBeGreaterThanOrEqual(1);
+      expect(signer).toHaveBeenCalledTimes(2);
+    });
+
+    it('counts each signed-in user separately', async () => {
+      const { app } = setup({ rateLimiter: makeLimiter(1) });
+      expect((await sign(app, 'good')).status).toBe(200);
+      expect((await sign(app, 'good')).status).toBe(429);
+      expect((await sign(app, 'other')).status).toBe(200);
+    });
+
+    it('does not spend the quota of requests that fail authentication', async () => {
+      const { app } = setup({ rateLimiter: makeLimiter(1) });
+      for (let i = 0; i < 3; i += 1) expect((await request(app).post('/api/v2/media/sign').send({})).status).toBe(401);
+      expect((await sign(app)).status).toBe(200);
+    });
+
+    it('does not limit the posts routes', async () => {
+      const { app } = setup({ rateLimiter: makeLimiter(1) });
+      for (let i = 0; i < 3; i += 1) expect((await request(app).get('/api/v2/posts')).status).toBe(200);
+    });
+
+    it('has no limit at all when no limiter is configured', async () => {
+      const { app } = setup();
+      for (let i = 0; i < 3; i += 1) expect((await sign(app)).status).toBe(200);
     });
   });
 });
