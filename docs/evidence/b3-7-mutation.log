@@ -1,0 +1,17 @@
+CAUGHT   trigger pull_request_target
+CAUGHT   top-level write
+CAUGHT   extra write in review job
+CAUGHT   persist-credentials removed
+CAUGHT   fork guard removed
+CAUGHT   secret in preview job
+CAUGHT   merge call
+CAUGHT   title injected into run
+CAUGHT   third-party action
+CAUGHT   no timeout (preview)
+CAUGHT   no timeout (review)
+CAUGHT   artifact only on success
+CAUGHT   no preview build
+CAUGHT   review does not wait for checks
+CAUGHT   runs not cancelled
+CAUGHT   no human reminder
+DONE
