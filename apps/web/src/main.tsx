@@ -1,3 +1,4 @@
+import './bonus/bonus4-hardening/styles.css';
 import { AppErrorBoundary } from './lib/AppErrorBoundary';
 import { initObservability } from './lib/observability';
 import { mountApp } from './exercises/ex0-1-react19-auth/mountApp';

@@ -1,0 +1,23 @@
+$ e2e mutation 1: CSS target size 24px and inline style removed
+  ✘  1 [chromium] › tests/e2e/hardening.spec.ts:26:5 › feed page hardening › every interactive element is at least 44x44 CSS px (1.0s)
+  ✘  5 [chromium] › tests/e2e/hardening.spec.ts:26:5 › tracker page hardening › every interactive element is at least 44x44 CSS px (893ms)
+  2 failed
+  6 passed (12.0s)
+$ e2e mutation 2: focus ring 1px
+  ✘  2 [chromium] › tests/e2e/hardening.spec.ts:37:5 › feed page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (882ms)
+  ✘  6 [chromium] › tests/e2e/hardening.spec.ts:37:5 › tracker page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (913ms)
+  2 failed
+  6 passed (11.8s)
+$ e2e mutation 3: focus outline removed
+  ✘  2 [chromium] › tests/e2e/hardening.spec.ts:37:5 › feed page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (1.0s)
+  ✘  6 [chromium] › tests/e2e/hardening.spec.ts:37:5 › tracker page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (845ms)
+  2 failed
+  6 passed (10.7s)
+$ e2e mutation 4: stylesheet not loaded (import removed)
+  ✘  1 [chromium] › tests/e2e/hardening.spec.ts:26:5 › feed page hardening › every interactive element is at least 44x44 CSS px (1.0s)
+  ✘  2 [chromium] › tests/e2e/hardening.spec.ts:37:5 › feed page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (1.0s)
+  ✘  4 [chromium] › tests/e2e/hardening.spec.ts:81:5 › feed page hardening › the page uses the dark theme colours (877ms)
+  ✘  6 [chromium] › tests/e2e/hardening.spec.ts:37:5 › tracker page hardening › the keyboard focus ring is visible: at least 2px, offset, and high contrast (864ms)
+  ✘  8 [chromium] › tests/e2e/hardening.spec.ts:81:5 › tracker page hardening › the page uses the dark theme colours (746ms)
+  5 failed
+  3 passed (12.5s)
