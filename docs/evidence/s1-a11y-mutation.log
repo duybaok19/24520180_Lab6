@@ -1,0 +1,13 @@
+$ mutation: verified badge not part of the accessible name
+     × renders each story as a button with an accessible name 60ms
+     × keeps every visible word inside the accessible name (WCAG 2.5.3 label in name) 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 4 passed (6)
+$ mutation: touch target removed
+     × gives each button a touch target at least 24px tall (WCAG 2.5.8) 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+$ mutation: touch target only 16px
+     × gives each button a touch target at least 24px tall (WCAG 2.5.8) 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
