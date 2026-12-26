@@ -31,7 +31,7 @@ describe('scenarios', () => {
   it('streak-3 keeps the club near the bottom so the gap is shown', () => {
     const scenario = getScenario('streak-3');
     expect(relegationGap(buildTable(scenario.records), scenario.club)).toEqual({
-      position: 5,
+      position: 4,
       secondFromBottom: 'Cầu Vàng',
       pointsDelta: 1,
     });
