@@ -4,7 +4,7 @@ import type { Signer } from '../../exercises/ex1-2-express-media/presign.js';
 import { createV2App } from './app.js';
 import type { PostsStore } from './postsRouter.js';
 
-function setup() {
+function setup(extra: { allowedOrigins?: string[] } = {}) {
   const verifyToken = vi.fn(async (token: string) => {
     if (token !== 'good') throw new Error('bad token');
     return { uid: 'user-1' };
@@ -14,7 +14,7 @@ function setup() {
     create: vi.fn(async (input) => ({ _id: 'p1', ...input, createdAt: new Date('2026-12-18T08:00:00.000Z') })),
     listLatest: vi.fn(async () => []),
   };
-  return { app: createV2App({ verifyToken, sign, store, cdnBaseUrl: 'https://cdn.example.com' }), sign, store };
+  return { app: createV2App({ verifyToken, sign, store, cdnBaseUrl: 'https://cdn.example.com', ...extra }), sign, store };
 }
 
 describe('createV2App', () => {
@@ -51,5 +51,33 @@ describe('createV2App', () => {
       .set('Authorization', 'Bearer good')
       .send({ caption: 'x'.repeat(20_000), username: 'a', mediaKey: 'uploads/user-1/a.png' });
     expect(res.status).toBe(413);
+  });
+
+  describe('hardening (bonus 4)', () => {
+    it('sends the security headers on every route, including 401 and 404 answers', async () => {
+      const { app } = setup();
+      for (const res of [await request(app).get('/api/v2/posts'), await request(app).post('/api/v2/posts').send({}), await request(app).get('/nope')]) {
+        expect(res.headers['x-content-type-options']).toBe('nosniff');
+        expect(res.headers['strict-transport-security']).toContain('preload');
+        expect(res.headers['content-security-policy']).toContain("default-src 'none'");
+      }
+    });
+
+    it('sends no CORS headers at all when no allowlist is configured', async () => {
+      const { app } = setup();
+      const res = await request(app).get('/api/v2/posts').set('Origin', 'https://app.example.com');
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    });
+
+    it('applies the allowlist when configured: allowed origin passes, unknown preflight gets 403', async () => {
+      const { app } = setup({ allowedOrigins: ['https://app.example.com'] });
+      const ok = await request(app).get('/api/v2/posts').set('Origin', 'https://app.example.com');
+      expect(ok.headers['access-control-allow-origin']).toBe('https://app.example.com');
+      const bad = await request(app)
+        .options('/api/v2/posts')
+        .set('Origin', 'https://evil.example.net')
+        .set('Access-Control-Request-Method', 'POST');
+      expect(bad.status).toBe(403);
+    });
   });
 });
