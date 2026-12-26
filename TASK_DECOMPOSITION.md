@@ -82,3 +82,45 @@ Cột "Commit" chép từ `git log --oneline`. `[x]` xong, `[~]` xong một ph�
 | H3-6 | CI chạy typecheck, lint, test, Playwright trên mỗi push/PR | `7a0bde9`; chưa chạy trên GitHub | [~] |
 | H3-7 | Lighthouse: trợ năng 100 trên bản build cục bộ (chưa phải URL triển khai) | `c4bc9dc` | [~] |
 | H3-8 | Triển khai trực tuyến, DSN Sentry thật, Lighthouse trên URL thật | sinh viên tự làm trên tài khoản của mình | [ ] |
+
+## Bonus Homework 1 - Optimistic UI, idempotency, hàng đợi offline
+| Task | Sub-task | Commit | Xong |
+|---|---|---|---|
+| B1-1 | API tạo bài idempotent: `clientRequestId`, chỉ mục duy nhất từng phần, trùng thì trả 200 bản đã lưu | `c162ca9`, `a27d95f`, `13823c0` | [x] |
+| B1-2 | Web: `createClientRequestId`, lọc tiếng vọng Pusher, phân loại lỗi tải lên (thử lại hay bỏ) | `8ea1216`, `b57d61f` | [x] |
+| B1-3 | Hàng đợi offline (`offlineQueue`, IndexedDB, flush khi sự kiện `online`) | `b63d057`, `47b8a05` | [x] |
+| B1-4 | `useOptimistic` trong `useLiveFeed`, thẻ "Chờ đồng bộ", nối `FeedApp` và `RealApp` | `2e6eb15`, `58ddcde`, `6f71cac`, `ac570f9`, `fd0207d` | [x] |
+| B1-5 | e2e IndexedDB thật: tắt mạng, huy hiệu, bật mạng tự gửi, còn sau khi tải lại, hàng đợi về 0 | `01d22e2`, `67797b1`, `d942b59`, `a369c67` | [x] |
+| B1-6 | Mongo thật cho `findByClientRequestId` và ánh xạ lỗi 11000 (`mongoPostsStore.ts`) | chưa có test tự động (cần MongoDB thật) | [~] |
+
+## Bonus Homework 2 - Phân tầng dữ liệu
+| Task | Sub-task | Commit | Xong |
+|---|---|---|---|
+| B2-1 | Cài `prisma`, `@prisma/client` (đã hỏi và được duyệt) + hợp đồng | `8403f90` | [x] |
+| B2-2 | Giới hạn tần suất cửa sổ trượt, kho `RateLimitStore` (bản bộ nhớ), middleware 429 + `Retry-After` | `bb741b5`, `eb7873f`, `15fedb7` | [x] |
+| B2-3 | Gắn vào `/api/v2/media/sign` theo `uid`, sau `requireAuth` | `973b665`, `7cc0a76` | [x] |
+| B2-4 | Schema Prisma + migration SQL viết tay (chỉ mục ghép `(target_id, action_timestamp)`, trigger append-only) + test bảo vệ | `5b568e6`, `537a76e`, `fe683dc` | [~] chưa chạy trên PostgreSQL thật |
+| B2-5 | Tầng truy cập: `SqlClient` tham số hóa, `auditLogRepository` (chỉ append/đọc), `userRoleRepository` | `5f91361`, `c890dcc`, `e20e71c` | [x] test bằng mock |
+| B2-6 | Chạy `prisma migrate` thật và chụp bảng/chỉ mục/trigger | sinh viên tự làm (lệnh trong README) | [ ] |
+| B2-7 | Redis thật (INCR/EXPIRE) và change stream MongoDB sang Pusher | không làm: đã chọn "giao diện + bản bộ nhớ"; change stream ngoài phạm vi | [ ] |
+
+## Bonus Homework 3 - MCP qua HTTP, Gemini, CI đa tác tử
+| Task | Sub-task | Commit | Xong |
+|---|---|---|---|
+| B3-1 | Cổng `POST /mcp` không trạng thái: Origin 403, Host, chỉ POST, kích thước, `MCP-Protocol-Version`, `Mcp-Method` | `bce3471`, `1117be4`, `e9c8505` | [x] |
+| B3-2 | Bộ nối Node `http` chỉ bind `127.0.0.1`, `MCP_ALLOWED_ORIGINS`, script `start:http` | `5cabebe`, `5ccd32a`, `a9a9007` | [x] |
+| B3-3 | `@google/genai`: khai báo tool snake_case chỉ-đọc, vòng gọi tool tối đa 5 lượt, client Interactions API | `27b16d7`, `98039eb`, `d121aff`, `ebe3025` | [~] chỉ test bằng mock, chưa gọi Gemini thật |
+| B3-4 | Bảng review PR Markdown (thoát ký tự, luôn có dòng người duyệt xác nhận) + `runReview` | `945aa3c`, `e37be03`, `a77aa41`, `f79f641`, `cf82ae3`, `d2163e3` | [x] |
+| B3-5 | `pr-review.yml` (chỉ `pull_request`, token chỉ-đọc, fork không có bí mật, không merge/approve), e2e LCP/INP/CLS, script `review:pr` | `81a53cf`, `03a1e40`, `cff277c` | [~] chưa chạy trên GitHub |
+| B3-6 | Bật branch protection (bắt buộc review của người, check bắt buộc) và đặt `GEMINI_API_KEY` trong GitHub Secrets | sinh viên tự làm trên GitHub | [ ] |
+
+## Bonus Homework 4 - Hardening và WCAG 2.2 AA
+| Task | Sub-task | Commit | Xong |
+|---|---|---|---|
+| B4-1 | Magic-byte sniffing (đã làm ở Sprint 2) | `sniffImageType.ts` | [x] |
+| B4-2 | CSP, HSTS preload, nosniff, CORS allowlist theo origin chính xác, gắn vào app | `892d8c2`, `5ad8a8a`, `1d7f46e`, `a7fda0a` | [x] |
+| B4-3 | Tương phản >= 4.5:1 (giao diện tối), vùng chạm 44x44, vòng focus, gom token theo khung hình (`rAF` + `startTransition`) | `98d1d6a`, `a6dcf5a`, `a4dccd8`, `1d5a32f` | [x] |
+| B4-4 | e2e: 44x44, vòng focus, không bẫy bàn phím, màu giao diện tối | `1d5a32f` | [x] |
+
+Kiểm tra cuối (bản checkout sạch, `npm ci`): typecheck, lint, test (api 153, web 345, mcp 213 + 1 bỏ qua) và Playwright 28/28 trên Chrome, xem `docs/evidence/bonus-final-run.log` (`8944145`). Log phá thử của từng phần: `docs/evidence/b1-*`, `b2-*`, `b3-*`, `b4-*`.
+

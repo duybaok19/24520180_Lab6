@@ -12,11 +12,16 @@ apps/web/src/                     React 19 + TypeScript strict
   exercises/ex0-1-..., ex0-2-...
   sprints/sprint-1-..., sprint-2-...
   homework/hw1-media-social, hw3-streak-tracker
+  bonus/bonus1-offline (hàng đợi offline, IndexedDB), bonus4-hardening (WCAG, dark theme)
   lib/                            firebase, pusher, observability (Sentry), AppErrorBoundary
 apps/api/src/                     Express 5 + Mongoose 8
   exercises/ex1-2-...  sprints/sprint-2-...  homework/hw1-...
+  bonus/bonus1-idempotency, bonus2-data-layer (Prisma/PostgreSQL, rate limit), bonus4-hardening
+  prisma/                         schema.prisma + migration SQL (PostgreSQL)
 packages/mcp-audit-server/src/    MCP server v2 + ToolLoopAgent
   exercises/ex2-1-..., ex2-2-...  sprints/sprint-3-...  homework/hw2-...
+  bonus/bonus3-mcp-http           MCP Streamable HTTP, Gemini, bảng review PR
+.github/workflows/pr-review.yml   Bonus 3: review PR chỉ-đọc, fork không có bí mật
 tests/e2e/                        Playwright
 ```
 
@@ -34,6 +39,29 @@ npm run dev -w @lab6/web                              # mở http://localhost:51
 ```
 Thiếu biến `VITE_*` thì web chạy chế độ demo với dữ liệu hư cấu (không gọi mạng). Man Dan FC chỉ là câu lạc bộ hư cấu.
 Server MCP cho agent dev: `npm run start:dev-agent -w @lab6/mcp-audit-server` (stdio, log ra stderr).
+Bản HTTP không trạng thái (`POST http://127.0.0.1:3333/mcp`): `npm run start:http -w @lab6/mcp-audit-server`; trình duyệt chỉ được gọi từ các origin nằm trong `MCP_ALLOWED_ORIGINS`, origin lạ nhận 403.
+Đo LCP/INP/CLS trên bản build: `E2E_PREVIEW=1 npm run e2e -- perf-trace`. Thử hàng đợi offline bằng tay: mở `/#/offline-demo`.
+Bảng review PR cục bộ (không cần khóa, chỉ quét bí mật): `npm run review:pr -w @lab6/mcp-audit-server -- . review.md`; có `GEMINI_API_KEY` trong môi trường thì thêm ghi chú của Gemini.
+
+## Bonus 2: chạy migration PostgreSQL thật (sinh viên tự làm)
+Môi trường làm bài không có PostgreSQL và chặn tải engine của Prisma, nên migration mới được kiểm tra bằng test đọc tệp. Trên máy của bạn (cần một PostgreSQL, ví dụ Docker hoặc Neon; chuỗi kết nối chỉ nằm trong `.env`, không dán vào chat hay commit):
+```bash
+cd apps/api
+set -a; source ../../.env; set +a        # nạp DATABASE_URL vào shell hiện tại
+npx prisma validate                       # schema hợp lệ?
+npx prisma migrate deploy                 # áp dụng prisma/migrations/20261226000000_init
+npx prisma migrate status                 # phải báo "Database schema is up to date"
+psql "$DATABASE_URL" -c '\d+ moderation_audit_log'                                       # chụp: chỉ mục (target_id, action_timestamp) và 2 trigger
+psql "$DATABASE_URL" -c "INSERT INTO users(id,email,display_name) VALUES (gen_random_uuid(),'demo@example.test','Demo')"
+psql "$DATABASE_URL" -c "INSERT INTO moderation_audit_log(actor_id,action,target_id) SELECT id,'hide_post','post-1' FROM users LIMIT 1"
+psql "$DATABASE_URL" -c "UPDATE moderation_audit_log SET reason='x'"                      # chụp: phải lỗi "append-only"
+```
+Cần chụp màn hình: kết quả `migrate status`, `\d+ moderation_audit_log`, và lỗi của lệnh `UPDATE`. Muốn nối server vào PostgreSQL còn cần driver adapter của Prisma 7 (`@prisma/adapter-pg`), chưa được cài vì chưa hỏi bạn.
+
+## Bonus 3: bật CI review PR (sinh viên tự làm trên GitHub)
+1. Settings > Secrets and variables > Actions: tạo secret `GEMINI_API_KEY` (không bắt buộc; thiếu thì chỉ đăng bảng quét bí mật).
+2. Settings > Branches: bật branch protection cho `main` (bắt buộc review của người, bắt buộc các check `preview-checks`, cấm đẩy thẳng, không cho tác tử merge).
+3. Mở một PR để chụp tab Actions và bình luận bảng review.
 
 ## Links triển khai
 - Web: (điền sau)

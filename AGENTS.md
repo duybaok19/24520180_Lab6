@@ -10,12 +10,15 @@ Quy tắc cho mọi AI agent làm việc trong repo này (chuẩn AAIF).
 - MCP: `@modelcontextprotocol/server` v2, `registerTool`, `zod/v4`
 - Test: Vitest + React Testing Library, Playwright (E2E)
 - Quan sát: `@sentry/react` (chỉ bật khi có `VITE_SENTRY_DSN`)
+- Dữ liệu quan hệ: Prisma + PostgreSQL (`apps/api/prisma`), truy cập qua `SqlClient` tham số hóa; bài đăng ở MongoDB
+- AI trong CI: `@google/genai` (khóa chỉ ở `GEMINI_API_KEY` phía máy chủ/CI), chỉ tool chỉ-đọc
 
 ## Lệnh
 - Cài đặt: `npm ci`
 - Kiểm tra kiểu: `npm run typecheck` (`tsc --noEmit`, 0 lỗi)
 - Lint: `npm run lint`
 - Unit test: `npm run test`
+- Đo LCP/INP trên bản build: `E2E_PREVIEW=1 npm run e2e -- perf-trace`
 - E2E: `npm run e2e` (Playwright, chạy trong CI; cần `npx playwright install chromium` lần đầu, hoặc `PW_CHANNEL=chrome` để dùng Chrome cài sẵn)
 
 ## Quy trình bắt buộc cho mỗi sub-task
@@ -34,7 +37,10 @@ Mỗi bước 1 commit nhỏ (atomic). Không gộp nhiều việc vào một co
 ## Giới hạn agent
 - Mọi vòng lặp agent phải có `stopWhen` (tối đa 15 bước).
 - Tool ghi/đổi file phải có người duyệt tay.
-- MCP qua HTTP: kiểm tra `Origin` (sai thì 403) và chỉ bind `127.0.0.1`.
+- MCP qua HTTP: kiểm tra `Origin` (sai thì 403), kiểm tra `Host`, chỉ POST, giới hạn kích thước, và chỉ bind `127.0.0.1` (đã hiện thực ở `bonus3-mcp-http`).
+- Tác tử CI không được merge, approve, đẩy mã hay dùng bí mật với PR từ fork; mọi bình luận tự động phải kết bằng dòng người duyệt xác nhận.
+- Văn bản do mô hình hoặc PR sinh ra là dữ liệu không tin cậy: thoát ký tự trước khi đăng.
+- Nhật ký kiểm duyệt (`moderation_audit_log`) chỉ ghi thêm: không viết hàm UPDATE/DELETE cho nó.
 
 ## Kiểm chứng
 - Sau mỗi tính năng phải phá thử: cố ý làm hỏng code, test phải ĐỎ; nếu vẫn xanh thì test yếu, phải sửa test.

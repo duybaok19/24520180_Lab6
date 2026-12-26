@@ -25,6 +25,13 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 | 16 | Sprint 1, HW3 | Thẻ story: tên trợ năng thiếu chữ "Đã xác minh", chữ dính liền, nút cao 21px (test đơn vị vẫn xanh) | Lighthouse thật | `d580df2`, `9951049`, `556115d`, `d155284` |
 | 17 | HW3 | Slide đo CLS bằng đơn vị `millisecond`; typings Sentry v11 không còn `sendDefaultPii` | Đọc typings, `typecheck` | `7d12723` |
 | 18 | HW3 | Bảng xếp hạng: test hiệu số bàn thắng không phân biệt được với số bàn thắng; guard dư thừa | Phá thử | `3946a18` |
+| 19 | Bonus 1 | Script phá thử báo "13/13 sống sót" vì parse sai mã màu; ca thật còn sống (`pendingIds`) lộ ra thiếu test | Chạy tay một đột biến để kiểm chính công cụ | `6f71cac` |
+| 20 | Bonus 1 | Playwright `setOffline` không chặn request đã mock nên test đỏ sai lý do; `remove()` sống sót | Phá thử e2e | `d942b59`, `a369c67` |
+| 21 | Bonus 1 | Test AI viết: hai test trùng tên, tham số `send` bỏ quên | `typecheck`, đọc lỗi test đỏ | `58ddcde` |
+| 22 | Bonus 2 | `npm install` kéo CLI Prisma 8 lệch client 7 | `npm ls prisma` | `8403f90` |
+| 23 | Bonus 2 | Migration chưa từng chạy trên PostgreSQL thật nhưng test đọc văn bản dễ gây cảm giác đã đúng | Đối chiếu việc chạy được và không chạy được | ghi [~] |
+| 24 | Bonus 3 | SDK MCP không kiểm tra `Mcp-Method` với yêu cầu kiểu cũ | Chạy thử trực tiếp bộ xử lý | `1117be4` |
+| 25 | Bonus 3 | Văn bản mô hình/PR đăng lên PR có thể chứa `@mention`, HTML, liên kết | Thiết kế phòng thủ + phá thử | `e37be03`, `cf82ae3` |
 
 ## Chi tiết
 
@@ -154,6 +161,55 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - **(3) Nguyên nhân gốc:** dữ liệu test không tách được hai tiêu chí.
 - **(4) Cách sửa đã kiểm chứng:** đội A ghi nhiều bàn hơn nhưng hiệu số kém hơn, nên bỏ hiệu số là test đỏ; guard dư thừa bị xóa (`3946a18`).
 
+### 19. Script phá thử báo "mọi đột biến đều sống sót" vì chính script sai
+- **Ngày / Bài:** 2026-12-26, Bonus 1
+- **(1) Prompt:** "chạy 13 đột biến cho `useLiveFeed`, `FeedApp`, `EvidencePostCard` và báo bắt hay sống".
+- **(2) Output sai:** log ghi 13/13 SỐNG SÓT dù chạy tay một đột biến thì test đỏ.
+- **(3) Nguyên nhân gốc:** script đọc 6 dòng cuối của Vitest, mã màu ANSI chen giữa chữ nên không khớp "failed".
+- **(4) Cách sửa đã kiểm chứng:** bỏ mã màu bằng `sed`, chỉ lấy dòng `Tests`, và luôn thử trước một đột biến chắc chắn đỏ để biết công cụ đo đúng. Kết quả đúng: 12/13 bị bắt, ca còn lại (`pendingIds` không được nhả) lộ ra thiếu test và được bổ sung (`6f71cac`).
+
+### 20. Playwright `setOffline` không chặn request đã được mock
+- **Ngày / Bài:** 2026-12-26, Bonus 1 (e2e hàng đợi offline)
+- **(1) Prompt:** "tắt mạng bằng `context.setOffline(true)`, gửi ảnh, kỳ vọng thẻ Chờ đồng bộ".
+- **(2) Output sai:** bài gửi vẫn thành công khi đang "offline", tức test đỏ vì sai lý do.
+- **(3) Nguyên nhân gốc:** các route dùng `route.fulfill` trả lời trước tầng mạng nên cờ offline không có tác dụng.
+- **(4) Cách sửa đã kiểm chứng:** mock tự `route.abort('internetdisconnected')` khi cờ "mất mạng" bật (`d942b59`). Phá thử: bỏ đọc `list()`, bỏ `remove()`, bỏ lắng nghe `online` đều làm e2e đỏ (`docs/evidence/b1-6-e2e-mutation.log`). Lần đầu `remove()` còn sống sót, nên thêm kiểm tra đọc thẳng IndexedDB (hàng đợi phải về 0) (`a369c67`).
+
+### 21. Test do AI viết có tên trùng và tham số `send` bị bỏ quên
+- **Ngày / Bài:** 2026-12-26, Bonus 1 (`FeedApp.test.tsx`)
+- **(1) Prompt:** viết test đỏ cho kịch bản offline của `FeedApp`.
+- **(2) Output sai:** hai test cùng tên "replays the queued upload...", test đầu thực ra kiểm tra việc lưu hàng đợi; một test truyền `send` giả khác với `send` được kiểm tra, và `typecheck` báo biến không dùng.
+- **(3) Nguyên nhân gốc:** sao chép khối test rồi sửa dở; test đỏ nhưng một phần đỏ vì lỗi của bài test chứ không vì thiếu tính năng.
+- **(4) Cách sửa đã kiểm chứng:** đổi tên test đầu, truyền đúng `send` và chạy lại `typecheck` cùng `test` (`58ddcde`). Bài học: khi test đỏ phải đọc thông báo lỗi để biết đỏ do code hay do test.
+
+### 22. `npm install` kéo CLI Prisma 8 lệch với client 7
+- **Ngày / Bài:** 2026-12-26, Bonus 2
+- **(1) Prompt:** "cài `prisma` và `@prisma/client`".
+- **(2) Output sai:** `prisma` được cài phiên bản 8.0.1, còn `@prisma/client` mới nhất chỉ là 7.10.1.
+- **(3) Nguyên nhân gốc:** `latest` của hai gói không cùng dòng phiên bản; AI chấp nhận kết quả mặc định.
+- **(4) Cách sửa đã kiểm chứng:** ghim `prisma` ở `^7.10.1` làm devDependency của `apps/api` (`8403f90`), kiểm tra `npm ls prisma`. Lưu ý Prisma 7 chạy qua driver adapter (`@prisma/adapter-pg`) chưa được duyệt cài nên server chưa nối PostgreSQL thật.
+
+### 23. Không kiểm chứng được migration nhưng dễ bị coi là "đã kiểm chứng"
+- **Ngày / Bài:** 2026-12-26, Bonus 2
+- **(1) Prompt:** "kiểm tra schema và migration PostgreSQL".
+- **(2) Output sai (nguy cơ):** `prisma validate` không chạy được vì mạng chặn `binaries.prisma.sh`, trong khi các test bảo vệ đều xanh và dễ gây cảm giác schema đã đúng.
+- **(3) Nguyên nhân gốc:** test chỉ đọc văn bản tệp `schema.prisma` và `migration.sql`, không có PostgreSQL thật thực thi chúng.
+- **(4) Cách xử lý:** ghi rõ [~] trong `TASK_DECOMPOSITION.md`, mô tả lệnh `prisma validate`, `prisma migrate` và truy vấn kiểm tra trigger trong `README.md` để sinh viên chạy và chụp màn hình. 15/15 đột biến của test bảo vệ đều bị bắt (`docs/evidence/b2-3-mutation.log`) nhưng đây chưa phải bằng chứng chạy thật.
+
+### 24. SDK MCP không kiểm tra `Mcp-Method` với yêu cầu kiểu cũ
+- **Ngày / Bài:** 2026-12-26, Bonus 3
+- **(1) Prompt:** "kiểm tra `MCP-Protocol-Version` và `Mcp-Method` ở `POST /mcp`".
+- **(2) Output sai (nguy cơ):** coi như `createMcpHandler` đã kiểm tra cả hai. Chạy thử trực tiếp thì header `Mcp-Method: tools/call` với thân `tools/list` vẫn được trả 200.
+- **(3) Nguyên nhân gốc:** SDK 2.6 chỉ đối chiếu `Mcp-Method` ở chế độ phong bì mới.
+- **(4) Cách sửa đã kiểm chứng:** cổng tự đối chiếu và trả 400 (`1117be4`); phá thử 22/22 bị bắt (`docs/evidence/b3-1-mutation.log`). Ở bước phá thử còn phát hiện hai đoạn mã thừa (`Array.isArray`, `Math.max(1, ...)`) và đã bỏ đi thay vì giữ.
+
+### 25. Nội dung do mô hình sinh ra là dữ liệu không tin cậy khi đăng lên PR
+- **Ngày / Bài:** 2026-12-26, Bonus 3 (bảng review PR)
+- **(1) Prompt:** "đăng bảng nhận xét tự động lên pull request".
+- **(2) Output sai (nguy cơ):** văn bản của mô hình hoặc của PR có thể chứa `@tên` (gửi thông báo cho người khác), thẻ HTML, liên kết Markdown, ký tự `|` phá bảng hoặc dòng `# Heading`.
+- **(3) Nguyên nhân gốc:** coi lời của mô hình là đáng tin vì "do chính ta gọi".
+- **(4) Cách sửa đã kiểm chứng:** thoát `& < > | [ ]` và chèn ký tự độ rộng 0 sau `@`, ghi chú đặt trong khối trích dẫn, giới hạn độ dài, và dòng "Cần người duyệt xác nhận" luôn nằm cuối, không có chữ nào nói rằng đã duyệt hay đã gộp (`e37be03`, `cf82ae3`). Phá thử 33/33 bị bắt sau khi bổ sung hai lần (`docs/evidence/b3-4-mutation.log`, `b3-5-mutation.log`).
+
 ## Rủi ro còn mở (ghi lại cho trung thực)
 - Mongoose 8 (đề yêu cầu) kéo `mongodb` driver có 2 cảnh báo mức critical trong `npm audit`; bản vá nằm ở Mongoose 9 (thay đổi lớn). Chưa nâng cấp, cần quyết định của người dùng.
 - Bộ quét `check_env_leaks` chạy trên chính repo báo 8 kết quả, tất cả là dữ liệu giả trong test hoặc tài liệu (`docs/evidence/mcp-dogfood-findings.txt`): đây là báo động giả, không phải rò rỉ thật.
@@ -163,6 +219,10 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - CI có thêm Playwright nhưng chưa chạy trên GitHub; trình duyệt tải về bị chặn trong môi trường làm bài nên e2e và Lighthouse được chạy bằng Google Chrome cài sẵn.
 - Triển khai trực tuyến, DSN Sentry thật và Lighthouse trên URL thật do sinh viên làm trên tài khoản của mình (điểm 100 ở trên là bản build cục bộ).
 - Ảnh mẫu dùng host hư cấu `cdn.example.com` nên Lighthouse báo `errors-in-console` (ảnh không tải được).
+- Bonus 1: `mongoPostsStore.ts` (ánh xạ lỗi trùng khóa 11000 và `findByClientRequestId`) chưa có test tự động vì cần MongoDB thật. Khi thử lại sau khi PUT ảnh đã thành công, ảnh cũ trên kho thành tệp mồ côi (khóa mới được ký lại) và chấp nhận. Hàng đợi offline lưu ảnh trong IndexedDB của trình duyệt (riêng tư trên máy dùng chung, có hạn mức dung lượng).
+- Bonus 2: schema Prisma và migration chưa được `prisma validate` hay chạy trên PostgreSQL thật (mạng chặn `binaries.prisma.sh`); Prisma 7 cần driver adapter (`@prisma/adapter-pg`) chưa được duyệt cài nên server chưa nối PostgreSQL. Giới hạn tần suất chỉ đúng trong một tiến trình (kho bộ nhớ, không phải Redis), yêu cầu bị từ chối vẫn được đếm. Change stream MongoDB sang Pusher chưa làm.
+- Bonus 3: chưa gọi Gemini thật (tên mô hình mặc định `gemini-2.5-flash` có thể cần đổi; cấu trúc phản hồi của Interactions API được suy ra từ typings của `@google/genai` 3.12). `pr-review.yml` chưa chạy trên GitHub, các action ghim theo thẻ phiên bản chứ chưa ghim theo SHA, và branch protection do chủ kho bật. Cổng MCP HTTP chỉ chặn Origin/Host và chỉ nghe `127.0.0.1`, không phải xác thực: không mở ra mạng ngoài khi chưa có xác thực.
+- Bonus 4: CSP/HSTS đặt cho API (trả JSON); CSP của trang web phải đặt ở nơi triển khai (header của host tĩnh), chưa làm. Độ tương phản và vùng chạm được đo trên các trang mẫu, không phải mọi màn hình.
 
 ## Quy tắc rút ra
 1. Test xanh chưa đủ: luôn phá thử code (mutation) và xem test đỏ, nếu mutant sống thì test yếu.
@@ -173,3 +233,5 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 6. Test đơn vị không thay thế Lighthouse và trình duyệt thật: phải chạy cả hai.
 7. Mỗi test phải có đột biến khiến nó đỏ; dữ liệu test phải tách được từng tiêu chí.
 8. Kiểm tra bằng chứng bằng `git ls-files`, không chỉ bằng việc tệp có trên đĩa.
+9. Khi công cụ phá thử báo kết quả bất thường (tất cả sống hoặc tất cả chết), kiểm tra chính công cụ bằng một ca đã biết trước khi kết luận về test.
+10. Mọi nội dung do mô hình hoặc PR sinh ra đều là dữ liệu không tin cậy; thứ gì không chạy được thật ở đây phải ghi là chưa kiểm chứng.
