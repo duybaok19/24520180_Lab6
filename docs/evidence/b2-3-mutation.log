@@ -1,0 +1,15 @@
+CAUGHT   composite index order swapped
+CAUGHT   composite index loses timestamp
+CAUGHT   role_id FK not indexed
+CAUGHT   actor_id FK not indexed
+CAUGHT   deleting a user wipes the audit log
+CAUGHT   audit log rows can be deleted
+CAUGHT   audit log can be truncated
+CAUGHT   trigger only warns
+CAUGHT   user_roles PK not composite
+CAUGHT   timestamp without timezone
+CAUGHT   email not unique
+CAUGHT   prisma schema drops composite index
+CAUGHT   prisma schema drops role index
+CAUGHT   prisma actor cascade
+CAUGHT   wrong provider
