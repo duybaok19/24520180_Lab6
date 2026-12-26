@@ -1,0 +1,50 @@
+$ npm run test -w @lab6/api -- src/exercises/ex1-2-express-media/errorHandler.test.ts
+
+> @lab6/api@0.1.0 test
+> vitest run src/exercises/ex1-2-express-media/errorHandler.test.ts
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ❯ src/exercises/ex1-2-express-media/errorHandler.test.ts (4 tests | 1 failed) 41ms
+   ❯ errorHandler (4)
+     ✓ maps a ZodError thrown by an async handler to 400 20ms
+     ✓ maps any other error to 500 without leaking details 5ms
+     × keeps the 4xx status of a client error raised by the body parser 12ms
+     ✓ does not trust a status that is not a 4xx number 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/exercises/ex1-2-express-media/errorHandler.test.ts > errorHandler > keeps the 4xx status of a client error raised by the body parser
+AssertionError: expected 500 to be 413 // Object.is equality
+
+- Expected
++ Received
+
+- 413
++ 500
+
+ ❯ src/exercises/ex1-2-express-media/errorHandler.test.ts:44:27
+     42|     app.use(errorHandler);
+     43|     const tooBig = await request(app).post('/echo').send({ text: 'x'.r…
+     44|     expect(tooBig.status).toBe(413);
+       |                           ^
+     45|     const malformed = await request(app).post('/echo').set('Content-Ty…
+     46|     expect(malformed.status).toBe(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  14:28:37
+   Duration  264ms (import 56%, transform 22%, tests 21%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <home>/work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <home>/work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run src/exercises/ex1-2-express-media/errorHandler.test.ts
+[exit 1]

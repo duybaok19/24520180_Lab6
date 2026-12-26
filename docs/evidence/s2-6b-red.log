@@ -1,0 +1,38 @@
+$ npm run test -w @lab6/api -- src/sprints/sprint-2-signed-upload/app.test.ts
+
+> @lab6/api@0.1.0 test
+> vitest run src/sprints/sprint-2-signed-upload/app.test.ts
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sprints/sprint-2-signed-upload/app.test.ts [ src/sprints/sprint-2-signed-upload/app.test.ts ]
+Error: Cannot find module './app.js' imported from <home>/work/lab6/apps/api/src/sprints/sprint-2-signed-upload/app.test.ts
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts:4:1
+      2| import { describe, expect, it, vi } from 'vitest';
+      3| import type { Signer } from '../../exercises/ex1-2-express-media/presi…
+      4| import { createV2App } from './app.js';
+       | ^
+      5| import type { PostsStore } from './postsRouter.js';
+      6|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:28:11
+   Duration  112ms (worker 96%, environment 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <home>/work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <home>/work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run src/sprints/sprint-2-signed-upload/app.test.ts
+[exit 1]

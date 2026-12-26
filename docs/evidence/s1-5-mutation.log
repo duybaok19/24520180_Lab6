@@ -1,0 +1,4 @@
+$ mutation: size limit doubled
+     × rejects an image larger than 5MB 38ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)

@@ -1,0 +1,13 @@
+## MUTATION agentPolicy.ts: s/MAX_AGENT_STEPS = 15/MAX_AGENT_STEPS = 20/
+     × caps the loop at 15 steps 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 39 passed (40)
+## MUTATION agentPolicy.ts: s/if (!readOnly.has(name))/if (readOnly.has(name))/
+     × requires approval for every tool that is not declared read only 4ms
+     × returns an empty map when every tool is read only 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 38 passed (40)
+## MUTATION agentPolicy.ts: s/'user-approval'> = {}/'user-approval'> = { forgotten_tool: 'user-approval' }/
+     × returns an empty map when every tool is read only 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 39 passed (40)

@@ -1,0 +1,6 @@
+$ npm run typecheck -w @lab6/api
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+[exit 0]

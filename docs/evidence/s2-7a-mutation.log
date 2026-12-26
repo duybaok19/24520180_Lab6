@@ -1,0 +1,16 @@
+$ mutation 1: do not stop when signing fails
+     × stops at the signing step on 401 and never uploads 5ms
+     × reports the save step when the post cannot be stored 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 7 passed (9)
+$ mutation 2: send a fixed content type instead of the file type
+1
+      Tests  9 passed (9)
+$ mutation 3: skip the size check
+     × rejects a file over 5MB or of another type before any network call 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+$ mutation 2 (again, after adding a jpeg test): fixed content type
+     × uses the real type of the file for both the signature request and the upload 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 9 passed (10)

@@ -1,0 +1,7 @@
+$ MUTATION 2: array index as key
+ ❯ src/exercises/ex0-2-feed-delta/PostList.test.tsx (10 tests | 1 failed) 116ms
+     × keeps the like state of existing posts when a new post arrives on top 12ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+npm error Lifecycle script `test` failed with error:
+npm error command failed

@@ -1,0 +1,13 @@
+## npm run typecheck
+exit=0
+## npm run lint
+exit=0
+## npm run test
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (2 tests) 22ms
+ Test Files  6 passed (6)
+      Tests  31 passed (31)
+ Test Files  9 passed (9)
+      Tests  84 passed (84)
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+exit=0

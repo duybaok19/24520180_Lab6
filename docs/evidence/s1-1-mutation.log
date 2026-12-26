@@ -1,0 +1,5 @@
+$ sed z.url->z.string (mutation)
+     × rejects an image url with a script scheme 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sprints/sprint-1-evidence-feed/types.test.ts > StorySchema > rejects an image url with a script scheme
+      Tests  1 failed | 4 passed (5)

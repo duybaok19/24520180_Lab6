@@ -1,0 +1,18 @@
+## MUTATION createDevAgent.ts: s/    stopWhen: isStepCount(MAX_AGENT_STEPS),//
+     × stops a model that never stops calling tools at exactly 15 steps 32ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 44 passed (45)
+## MUTATION createDevAgent.ts: s/isStepCount(MAX_AGENT_STEPS)/isStepCount(MAX_AGENT_STEPS + 5)/
+     × stops a model that never stops calling tools at exactly 15 steps 32ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 44 passed (45)
+## MUTATION createDevAgent.ts: s/    toolApproval: buildToolApproval(Object.keys(tools), readOnlyTools),//
+     × does not run a mutating tool until it is approved 15ms
+     × never runs the mutating tool when it is denied 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 43 passed (45)
+## MUTATION createDevAgent.ts: s/buildToolApproval(Object.keys(tools), readOnlyTools)/buildToolApproval(Object.keys(tools), Object.keys(tools))/
+     × does not run a mutating tool until it is approved 16ms
+     × never runs the mutating tool when it is denied 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 43 passed (45)

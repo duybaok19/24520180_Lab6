@@ -1,0 +1,24 @@
+$ npm run test -w @lab6/web
+
+> @lab6/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/apps/web
+
+ ✓ src/exercises/ex0-2-feed-delta/mergePost.test.ts (7 tests) 4ms
+ ✓ src/exercises/ex0-1-react19-auth/mountApp.test.tsx (5 tests) 26ms
+ ✓ src/exercises/ex0-1-react19-auth/useAuthUser.test.ts (7 tests) 20ms
+ ✓ src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx (12 tests) 411ms
+ ✓ src/types/post.test.ts (13 tests) 6ms
+ ✓ src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts (11 tests) 5ms
+
+ Test Files  6 passed (6)
+      Tests  55 passed (55)
+   Start at  12:14:24
+   Duration  1.33s (environment 61%, tests 16%, setup 10%, import 7%, transform 5%, worker 1%)
+
+    Isolate  6 workers spawned · ~363ms startup each (spawn + environment, per file)
+             at least ~363ms faster with isolate: false — reuses workers across files instead of one per file
+
+[exit 0]

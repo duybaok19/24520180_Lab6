@@ -1,0 +1,9 @@
+$ MUTATION 1 again: no key on mapped items
+ ❯ src/exercises/ex0-2-feed-delta/PostList.test.tsx (10 tests | 3 failed) 121ms
+     × renders one article per post in the given order 55ms
+     × shows the author and uses the caption as the image alt text 6ms
+     × keeps the like state of existing posts when a new post arrives on top 10ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed (10)
+npm error Lifecycle script `test` failed with error:
+npm error command failed

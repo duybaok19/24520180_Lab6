@@ -1,0 +1,37 @@
+$ npm run test -w @lab6/mcp-audit-server
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/packages/mcp-audit-server
+
+ ❯ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts [ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts ]
+Error: Cannot find module './scanEnvLeaks.js' imported from /work/lab6/packages/mcp-audit-server/src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts
+ ❯ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { scanEnvLeaks } from './scanEnvLeaks.js';
+       | ^
+      3|
+      4| // Các giá trị dưới đây là mẫu công khai trong tài liệu, ghép chuỗi để…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  12:24:27
+   Duration  91ms (worker 96%, environment 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /work/lab6/packages/mcp-audit-server
+npm error workspace @lab6/mcp-audit-server@0.1.0
+npm error location /work/lab6/packages/mcp-audit-server
+npm error command failed
+npm error command sh -c vitest run
+[exit 1]

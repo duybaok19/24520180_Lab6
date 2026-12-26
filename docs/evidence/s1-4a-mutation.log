@@ -1,0 +1,4 @@
+$ mutation: mergePost never dedupes
+     × ignores a post whose _id is already in the feed 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)

@@ -1,0 +1,16 @@
+$ npm run test -w @lab6/mcp-audit-server
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/packages/mcp-audit-server
+
+ ✓ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts (9 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  12:24:35
+   Duration  86ms (transform 53%, import 23%, tests 16%, worker 7%)
+
+[exit 0]

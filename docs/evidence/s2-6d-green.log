@@ -1,0 +1,32 @@
+$ sh -c npm run typecheck -w @lab6/api && npm run lint -w @lab6/api && npm run test -w @lab6/api
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (4 tests) 39ms
+ ✓ src/sprints/sprint-2-signed-upload/postsRouter.test.ts (7 tests) 45ms
+ ✓ src/sprints/sprint-2-signed-upload/app.test.ts (4 tests) 30ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 32ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 18ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (7 tests) 5ms
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (10 tests) 49ms
+ ✓ src/sprints/sprint-2-signed-upload/sniffImageType.test.ts (7 tests) 3ms
+ ✓ src/exercises/ex1-2-express-media/postModel.test.ts (5 tests) 6ms
+
+ Test Files  9 passed (9)
+      Tests  54 passed (54)
+   Start at  14:28:40
+   Duration  665ms (import 72%, tests 18%, transform 8%, worker 1%)
+
+[exit 0]

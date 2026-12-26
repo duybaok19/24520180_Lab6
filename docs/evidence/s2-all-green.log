@@ -1,0 +1,114 @@
+$ sh -c npm run typecheck && npm run lint && npm run test
+
+> 24520180-lab6@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/mcp-audit-server@0.1.0 typecheck
+> tsc --noEmit
+
+
+> 24520180-lab6@0.1.0 lint
+> npm run lint --workspaces --if-present
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+
+> @lab6/web@0.1.0 lint
+> eslint .
+
+
+> @lab6/mcp-audit-server@0.1.0 lint
+> eslint .
+
+
+> 24520180-lab6@0.1.0 test
+> npm run test --workspaces --if-present
+
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (4 tests) 33ms
+ ✓ src/sprints/sprint-2-signed-upload/postsRouter.test.ts (7 tests) 46ms
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (10 tests) 41ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 27ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 15ms
+ ✓ src/sprints/sprint-2-signed-upload/app.test.ts (4 tests) 32ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (7 tests) 4ms
+ ✓ src/sprints/sprint-2-signed-upload/sniffImageType.test.ts (7 tests) 3ms
+ ✓ src/exercises/ex1-2-express-media/postModel.test.ts (5 tests) 6ms
+
+ Test Files  9 passed (9)
+      Tests  54 passed (54)
+   Start at  14:30:36
+   Duration  578ms (import 74%, tests 19%, transform 6%, worker 2%)
+
+
+> @lab6/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/web
+
+ ✓ src/sprints/sprint-2-media-upload/putFileXhr.test.ts (5 tests) 5ms
+ ✓ src/sprints/sprint-2-media-upload/uploadEvidence.test.ts (10 tests) 15ms
+ ✓ src/sprints/sprint-2-media-upload/ImageUpload.test.tsx (7 tests) 365ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidenceUploadForm.test.tsx (5 tests) 242ms
+ ✓ src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx (12 tests) 414ms
+ ✓ src/exercises/ex0-2-feed-delta/PostList.test.tsx (10 tests) 144ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx (4 tests) 211ms
+ ✓ src/sprints/sprint-1-evidence-feed/StoriesStrip.test.tsx (4 tests) 84ms
+ ✓ src/sprints/sprint-1-evidence-feed/PostStream.test.tsx (3 tests) 88ms
+ ✓ src/exercises/ex0-2-feed-delta/useSocialFeed.test.ts (8 tests) 25ms
+ ✓ src/exercises/ex0-1-react19-auth/mountApp.test.tsx (5 tests) 28ms
+ ✓ src/exercises/ex0-1-react19-auth/useAuthUser.test.ts (7 tests) 21ms
+ ✓ src/sprints/sprint-1-evidence-feed/usePusherDelta.test.ts (4 tests) 18ms
+ ✓ src/exercises/ex0-2-feed-delta/buildEvidenceForm.test.ts (11 tests) 8ms
+ ✓ src/types/post.test.ts (13 tests) 6ms
+ ✓ src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts (11 tests) 7ms
+ ✓ src/sprints/sprint-1-evidence-feed/types.test.ts (5 tests) 4ms
+ ✓ src/exercises/ex0-2-feed-delta/mergePost.test.ts (7 tests) 3ms
+
+ Test Files  18 passed (18)
+      Tests  131 passed (131)
+   Start at  14:30:37
+   Duration  3.89s (environment 62%, tests 17%, setup 10%, import 8%, transform 2%, worker 1%)
+
+Environment  jsdom was created 18 times · 6.33s total, 62% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/packages/mcp-audit-server
+
+ ✓ src/exercises/ex2-1-mcp-server/collectFiles.test.ts (5 tests) 15ms
+ ✓ src/exercises/ex2-1-mcp-server/auditWcagButtons.test.ts (15 tests) 5ms
+ ✓ src/exercises/ex2-2-agent-loop/createDevAgent.test.ts (5 tests) 32ms
+ ✓ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts (9 tests) 4ms
+ ✓ src/exercises/ex2-2-agent-loop/agentPolicy.test.ts (3 tests) 2ms
+ ✓ src/exercises/ex2-1-mcp-server/createAuditServer.test.ts (8 tests) 45ms
+
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Start at  14:30:41
+   Duration  262ms (import 63%, tests 27%, transform 7%, worker 3%)
+
+[exit 0]

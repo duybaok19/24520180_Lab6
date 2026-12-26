@@ -1,0 +1,25 @@
+## MUTATION signRequestSchema.ts: s/.max(MAX_UPLOAD_BYTES)//
+     × accepts the exact limit and rejects one byte more 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 12 passed (13)
+## MUTATION signRequestSchema.ts: s/'image\/webp'\]/'image\/webp', 'image\/gif']/
+     × rejects other content types 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 12 passed (13)
+## MUTATION requireAuth.ts: s/res.locals.uid = uid;//
+     × puts the uid in res.locals and continues on success 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 12 passed (13)
+## MUTATION requireAuth.ts: s/\^Bearer (\.+)\$/^(?:Bearer )?(.+)$/
+     × returns 401 when the scheme is not Bearer 6ms
+     × returns 401 when the token is empty 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 11 passed (13)
+## MUTATION errorHandler.ts: s/err instanceof ZodError/false/
+     × maps a ZodError thrown by an async handler to 400 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 12 passed (13)
+## MUTATION errorHandler.ts: s/{ error: 'internal_error' }/{ error: String(err) }/
+     × maps any other error to 500 without leaking details 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 12 passed (13)

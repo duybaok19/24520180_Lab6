@@ -1,0 +1,13 @@
+$ MUTATION: z.url() without protocol rule
+ ❯ src/types/post.test.ts (13 tests | 2 failed) 8ms
+     ✓ accepts a valid post and keeps every field 2ms
+     ✓ rejects a post that is missing _id 0ms
+     ✓ rejects a post that is missing authorUid 0ms
+     ✓ rejects a post that is missing username 0ms
+     ✓ rejects a post that is missing caption 0ms
+     ✓ rejects a post that is missing mediaUrl 0ms
+     ✓ rejects a post that is missing createdAt 0ms
+     ✓ rejects a media url that is not a url 0ms
+     × rejects a media url with a script scheme 3ms
+     × accepts http and https media urls only 1ms
+     ✓ rejects a createdAt that is not an ISO datetime 0ms

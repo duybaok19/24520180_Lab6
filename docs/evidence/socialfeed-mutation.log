@@ -1,0 +1,7 @@
+$ MUTATION: effect without dependency list
+ ❯ src/exercises/ex0-2-feed-delta/useSocialFeed.test.ts (8 tests | 1 failed) 23ms
+     × does not connect again when the component re-renders 5ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+npm error Lifecycle script `test` failed with error:
+npm error command failed

@@ -1,0 +1,18 @@
+## MUTATION createAuditServer.ts: s/  if (isAbsolute(path)) return null;//
+      Tests  37 passed (37)
+## MUTATION createAuditServer.ts: s/rel === '' || rel.startsWith('..') || isAbsolute(rel)/false/
+      Tests  37 passed (37)
+## MUTATION createAuditServer.ts: s/if (isEnvFile(path)) return failure('Environment files are never read.');//
+     × audit_wcag_buttons refuses to read env files 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 36 passed (37)
+## MUTATION createAuditServer.ts: s/annotations: { readOnlyHint: true },//
+     × lists two read only tools with output schemas 21ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 36 passed (37)
+## MUTATION createAuditServer.ts: s/return failure(`Cannot read file: ${path}`);/throw new Error('x');/
+      Tests  37 passed (37)
+## MUTATION (retest after strengthening) createAuditServer.ts: no check that the resolved path stays inside root
+     × audit_wcag_buttons refuses paths outside the root 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 36 passed (37)

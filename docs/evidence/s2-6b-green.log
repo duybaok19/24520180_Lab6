@@ -1,0 +1,66 @@
+$ sh -c npm run typecheck -w @lab6/api && npm run lint -w @lab6/api && npm run test -w @lab6/api
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ✓ src/sprints/sprint-2-signed-upload/sniffImageType.test.ts (7 tests) 3ms
+ ✓ src/sprints/sprint-2-signed-upload/postsRouter.test.ts (7 tests) 46ms
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (10 tests) 44ms
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts (4 tests | 1 failed) 35ms
+   ❯ createV2App (4)
+     ✓ serves the signing route and the posts routes under /api/v2 22ms
+     ✓ protects both mutations with the bearer token 4ms
+     ✓ does not expose any route that serves media bytes (no GridFS style download) 2ms
+     × keeps json bodies small 5ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (2 tests) 28ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 25ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 19ms
+ ✓ src/exercises/ex1-2-express-media/postModel.test.ts (5 tests) 7ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (7 tests) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sprints/sprint-2-signed-upload/app.test.ts > createV2App > keeps json bodies small
+AssertionError: expected 500 to be 413 // Object.is equality
+
+- Expected
++ Received
+
+- 413
++ 500
+
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts:53:24
+     51|       .set('Authorization', 'Bearer good')
+     52|       .send({ caption: 'x'.repeat(20_000), username: 'a', mediaKey: 'u…
+     53|     expect(res.status).toBe(413);
+       |                        ^
+     54|   });
+     55| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 51 passed (52)
+   Start at  14:28:21
+   Duration  621ms (import 70%, tests 18%, transform 11%, worker 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <home>/work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <home>/work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run
+[exit 1]

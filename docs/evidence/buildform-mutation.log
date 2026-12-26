@@ -1,0 +1,7 @@
+$ MUTATION: manual Content-Type multipart header
+ ❯ src/exercises/ex0-2-feed-delta/buildEvidenceForm.test.ts (11 tests | 1 failed) 10ms
+     × never sets Content-Type so the browser computes the multipart boundary 3ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+npm error Lifecycle script `test` failed with error:
+npm error command failed

@@ -1,0 +1,16 @@
+$ npm run test -w @lab6/web -- src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx
+
+> @lab6/web@0.1.0 test
+> vitest run src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/web
+
+ ✓ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx (4 tests) 130ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:24:19
+   Duration  565ms (environment 51%, tests 26%, setup 8%, import 7%, transform 7%, worker 1%)
+
+[exit 0]

@@ -1,0 +1,26 @@
+## MUTATION auditWcagButtons.ts: s/(attributeValue(attributes, 'aria-label') ?? '').trim() !== ''/hasAttribute(attributes, 'aria-label')/
+     × rejects an empty aria-label 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+## MUTATION auditWcagButtons.ts: s/(attributeValue(image\[0\], 'alt') ?? '').trim() !== ''/hasAttribute(image[0], 'alt')/
+     × reports an image with empty alt as no name 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 22 passed (23)
+## MUTATION auditWcagButtons.ts: s/if (!hasAttribute(attributes, 'type'))/if (false)/
+     × reports a button without a type 4ms
+     × reports both problems for one button 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 21 passed (23)
+## MUTATION auditWcagButtons.ts: s/inner.replace(\/<\[^>\]\*>\/g, '')/inner/
+     × reports an icon only button without a label 4ms
+     × reports an image with empty alt as no name 1ms
+     × rejects an empty aria-label 1ms
+     × reports both problems for one button 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 19 passed (23)
+## MUTATION auditWcagButtons.ts: pattern also matches tags that merely start with button
+      Tests  23 passed (23)
+## MUTATION (retest after strengthening the test) auditWcagButtons.ts: pattern also matches tags that merely start with button
+     × does not start a match at a tag that only begins with button 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 23 passed (24)

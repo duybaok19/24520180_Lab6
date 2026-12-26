@@ -1,0 +1,4 @@
+$ mutation: drop the WEBP check at offset 8
+     × does not treat a wave file as webp 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)

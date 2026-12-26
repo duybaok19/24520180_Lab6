@@ -1,0 +1,6 @@
+$ npm run lint -w @lab6/mcp-audit-server
+
+> @lab6/mcp-audit-server@0.1.0 lint
+> eslint .
+
+[exit 0]

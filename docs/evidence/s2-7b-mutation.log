@@ -1,0 +1,8 @@
+$ mutation 1: any status counts as success
+     × rejects with the put step and the status when storage answers 403 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)
+$ mutation 2: progress reported without rounding to percent
+     × turns upload progress events into whole percentages 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)

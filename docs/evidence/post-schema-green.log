@@ -1,0 +1,23 @@
+$ npm run test -w @lab6/web
+
+> @lab6/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/apps/web
+
+ ✓ src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts (11 tests) 6ms
+ ✓ src/exercises/ex0-1-react19-auth/useAuthUser.test.ts (7 tests) 26ms
+ ✓ src/types/post.test.ts (13 tests) 6ms
+ ✓ src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx (12 tests) 482ms
+ ✓ src/exercises/ex0-1-react19-auth/mountApp.test.tsx (5 tests) 24ms
+
+ Test Files  5 passed (5)
+      Tests  48 passed (48)
+   Start at  12:13:52
+   Duration  1.17s (environment 55%, tests 18%, setup 12%, import 8%, transform 6%, worker 1%)
+
+    Isolate  5 workers spawned · ~396ms startup each (spawn + environment, per file)
+             at least ~264ms faster with isolate: false — reuses workers across files instead of one per file
+
+[exit 0]

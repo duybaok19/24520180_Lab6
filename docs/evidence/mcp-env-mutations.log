@@ -1,0 +1,21 @@
+## MUTATION scanEnvLeaks.ts: s/{8,}/{2,}/
+     × finds hardcoded secrets but not env lookups or short values 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+## MUTATION scanEnvLeaks.ts: s/ && name !== '.env.example'//
+     × does not flag empty placeholders in .env.example 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+## MUTATION scanEnvLeaks.ts: s/    if (isEnvFile(file.path)) {/    if (false) {/
+     × flags a committed .env file without scanning its content 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+## MUTATION scanEnvLeaks.ts: s/{ rule, path: file.path, line: index + 1 }/{ rule, path: file.path, line: index }/
+     × finds an AWS access key id with its line 4ms
+     × finds a private key block 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 7 passed (9)
+## MUTATION scanEnvLeaks.ts: database rule matches any mongodb url
+     × does not flag a database url without credentials 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)

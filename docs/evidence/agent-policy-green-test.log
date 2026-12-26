@@ -1,0 +1,20 @@
+$ npm run test -w @lab6/mcp-audit-server
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/packages/mcp-audit-server
+
+ ✓ src/exercises/ex2-2-agent-loop/agentPolicy.test.ts (3 tests) 2ms
+ ✓ src/exercises/ex2-1-mcp-server/collectFiles.test.ts (5 tests) 19ms
+ ✓ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts (9 tests) 4ms
+ ✓ src/exercises/ex2-1-mcp-server/auditWcagButtons.test.ts (15 tests) 4ms
+ ✓ src/exercises/ex2-1-mcp-server/createAuditServer.test.ts (8 tests) 41ms
+
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  12:27:18
+   Duration  212ms (import 51%, tests 30%, transform 15%, worker 4%)
+
+[exit 0]

@@ -1,0 +1,5 @@
+$ mutation: remove key={post._id}
+     × renders one card per initial post 42ms
+     × puts a live post on top and does not duplicate it 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 passed (3)

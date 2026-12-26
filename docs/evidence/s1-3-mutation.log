@@ -1,0 +1,4 @@
+$ mutation: Verify button reads the Like state
+     × toggles aria-pressed on Like independently of Verify 22ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)

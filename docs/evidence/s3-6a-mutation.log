@@ -1,0 +1,4 @@
+$ mutation: main landmark replaced by div
+     × has one main landmark and a single h1 80ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed (3)

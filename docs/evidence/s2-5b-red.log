@@ -1,0 +1,126 @@
+$ npm run test -w @lab6/api -- src/exercises/ex1-2-express-media
+
+> @lab6/api@0.1.0 test
+> vitest run src/exercises/ex1-2-express-media
+
+
+ RUN  v5.1.2 <home>/work/lab6/apps/api
+
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 25ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (2 tests) 24ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 15ms
+ ❯ src/exercises/ex1-2-express-media/mediaRouter.test.ts (10 tests | 2 failed) 63ms
+   ❯ POST /api/v2/media/sign (10)
+     ✓ returns 401 without a token and never signs 30ms
+     ✓ returns 401 with a bad token 5ms
+     ✓ returns 400 for a content type that is not allowed 4ms
+     ✓ returns 400 for a file larger than 5 MB 3ms
+     × returns 400 content_mismatch when the file bytes are not the declared type 7ms
+     × returns 400 content_mismatch when a jpeg is declared as png 2ms
+     ✓ returns 400 when the body is missing 2ms
+     ✓ returns 200 with url, key and expiry for a valid request 2ms
+     ✓ puts the key under the folder of the uid from the token 4ms
+     ✓ turns a signer failure into 500 without leaking the message 2ms
+ ❯ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (7 tests | 2 failed) 7ms
+   ❯ signRequestSchema (7)
+     ✓ accepts jpeg, png and webp 2ms
+     ✓ rejects other content types 0ms
+     ✓ exposes a 5 MB limit 0ms
+     ✓ accepts the exact limit and rejects one byte more 0ms
+     ✓ rejects zero, negative, fractional and non numeric sizes 0ms
+     × rejects missing fields 3ms
+     × requires head to be base64 of at most 32 bytes 1ms
+ ✓ src/exercises/ex1-2-express-media/postModel.test.ts (5 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/exercises/ex1-2-express-media/mediaRouter.test.ts > POST /api/v2/media/sign > returns 400 content_mismatch when the file bytes are not the declared type
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/exercises/ex1-2-express-media/mediaRouter.test.ts:62:24
+     60|       .set('Authorization', 'Bearer good')
+     61|       .send({ ...validBody, head: htmlHead });
+     62|     expect(res.status).toBe(400);
+       |                        ^
+     63|     expect(res.body.error).toBe('content_mismatch');
+     64|     expect(sign).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/exercises/ex1-2-express-media/mediaRouter.test.ts > POST /api/v2/media/sign > returns 400 content_mismatch when a jpeg is declared as png
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ src/exercises/ex1-2-express-media/mediaRouter.test.ts:74:24
+     72|       .set('Authorization', 'Bearer good')
+     73|       .send({ ...validBody, head: jpegHead });
+     74|     expect(res.status).toBe(400);
+       |                        ^
+     75|     expect(sign).not.toHaveBeenCalled();
+     76|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/exercises/ex1-2-express-media/signRequestSchema.test.ts > signRequestSchema > rejects missing fields
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/exercises/ex1-2-express-media/signRequestSchema.test.ts:37:89
+     35|     expect(signRequestSchema.safeParse({ size: 10 }).success).toBe(fal…
+     36|     expect(signRequestSchema.safeParse({ contentType: 'image/png' }).s…
+     37|     expect(signRequestSchema.safeParse({ contentType: 'image/png', siz…
+       |                                                                                         ^
+     38|   });
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/exercises/ex1-2-express-media/signRequestSchema.test.ts > signRequestSchema > requires head to be base64 of at most 32 bytes
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/exercises/ex1-2-express-media/signRequestSchema.test.ts:43:102
+     41|     const tooLong = Buffer.alloc(33).toString('base64');
+     42|     for (const bad of ['', 'not base64 !!', tooLong, 123, null]) {
+     43|       expect(signRequestSchema.safeParse({ contentType: 'image/png', s…
+       |                                                                                                      ^
+     44|     }
+     45|     const max = Buffer.alloc(32).toString('base64');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  4 failed | 30 passed (34)
+   Start at  14:27:04
+   Duration  605ms (import 75%, tests 12%, transform 11%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <home>/work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <home>/work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run src/exercises/ex1-2-express-media
+[exit 1]

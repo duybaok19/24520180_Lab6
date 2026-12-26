@@ -1,0 +1,42 @@
+$ npm run test -w @lab6/api
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/apps/api
+
+ ❯ src/exercises/ex1-2-express-media/mediaRouter.test.ts (0 test)
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 14ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 22ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (6 tests) 4ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (2 tests) 17ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/exercises/ex1-2-express-media/mediaRouter.test.ts [ src/exercises/ex1-2-express-media/mediaRouter.test.ts ]
+Error: Cannot find module './app.js' imported from /work/lab6/apps/api/src/exercises/ex1-2-express-media/mediaRouter.test.ts
+ ❯ src/exercises/ex1-2-express-media/mediaRouter.test.ts:3:1
+      1| import request from 'supertest';
+      2| import { describe, expect, it, vi } from 'vitest';
+      3| import { createApp } from './app.js';
+       | ^
+      4| import type { Signer } from './presign.js';
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  18 passed (18)
+   Start at  12:22:41
+   Duration  323ms (import 67%, transform 16%, tests 15%, worker 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location /work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run
+[exit 1]

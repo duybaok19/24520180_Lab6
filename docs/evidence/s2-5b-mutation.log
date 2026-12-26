@@ -1,0 +1,5 @@
+$ mutation: skip the signature check
+     × returns 400 content_mismatch when the file bytes are not the declared type 6ms
+     × returns 400 content_mismatch when a jpeg is declared as png 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 32 passed (34)

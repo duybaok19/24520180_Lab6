@@ -1,0 +1,22 @@
+## MUTATION mediaRouter.ts: s/const uid = String(res.locals.uid);/const uid = String(req.body?.uid ?? res.locals.uid);/
+     × puts the key under the folder of the uid from the token 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 25 passed (26)
+## MUTATION mediaRouter.ts: s/requireAuth(verifyToken), //
+     × returns 401 without a token and never signs 22ms
+     × returns 401 with a bad token 4ms
+     × puts the key under the folder of the uid from the token 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 23 passed (26)
+## MUTATION app.ts: s/  app.use(errorHandler);//
+     × returns 400 for a content type that is not allowed 7ms
+     × returns 400 for a file larger than 5 MB 3ms
+     × returns 400 when the body is missing 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 23 passed (26)
+## MUTATION mediaRouter.ts: s/signRequestSchema.parse(req.body ?? {})/req.body/
+     × returns 400 for a content type that is not allowed 5ms
+     × returns 400 for a file larger than 5 MB 2ms
+     × returns 400 when the body is missing 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 23 passed (26)

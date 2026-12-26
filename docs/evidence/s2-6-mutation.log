@@ -1,0 +1,10 @@
+$ mutation 1: skip the own-folder media key check
+1
+     × returns 400 when the media key is in another user folder or tries to escape 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)
+$ mutation 2: authorUid taken from the request body
+1
+     × takes authorUid from the token even if the body claims another one 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)

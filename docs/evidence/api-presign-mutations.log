@@ -1,0 +1,17 @@
+## MUTATION presign.ts: s/ContentLength: size,//
+     × binds content type and content length into the signature 5ms
+     × produces a different signature when the size changes 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 16 passed (18)
+## MUTATION presign.ts: s/PRESIGN_EXPIRES_SECONDS = 120/PRESIGN_EXPIRES_SECONDS = 900/
+     × returns a url, the key and a 120 second expiry 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+## MUTATION presign.ts: s/signableHeaders: new Set(\[.content-type., .content-length.\]),//
+     × binds content type and content length into the signature 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)
+## MUTATION presign.ts: s/\.\${EXTENSIONS\[contentType\]}//
+     × places the object under the uid folder with an extension from the content type 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 17 passed (18)

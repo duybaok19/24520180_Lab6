@@ -1,0 +1,12 @@
+$ mutation 1: progress callback not wired
+     × shows a progress bar that follows the reported percentage and hides the form meanwhile 92ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)
+$ mutation 2: form stays visible while uploading
+     × shows a progress bar that follows the reported percentage and hides the form meanwhile 91ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)
+$ mutation 3: show the raw error message
+     × shows a generic message for an unexpected failure without leaking details 42ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 6 passed (7)

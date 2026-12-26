@@ -1,0 +1,42 @@
+$ npm run test -w @lab6/api
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/apps/api
+
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 15ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 23ms
+ ❯ src/exercises/ex1-2-express-media/postModel.test.ts (0 test)
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (8 tests) 36ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (6 tests) 4ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (2 tests) 22ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/exercises/ex1-2-express-media/postModel.test.ts [ src/exercises/ex1-2-express-media/postModel.test.ts ]
+Error: Cannot find module './postModel.js' imported from /work/lab6/apps/api/src/exercises/ex1-2-express-media/postModel.test.ts
+ ❯ src/exercises/ex1-2-express-media/postModel.test.ts:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { PostModel } from './postModel.js';
+       | ^
+      3|
+      4| describe('PostModel', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  26 passed (26)
+   Start at  12:22:57
+   Duration  384ms (import 70%, tests 16%, transform 12%, worker 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /work/lab6/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location /work/lab6/apps/api
+npm error command failed
+npm error command sh -c vitest run
+[exit 1]

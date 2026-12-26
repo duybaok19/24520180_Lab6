@@ -1,0 +1,26 @@
+$ npm run test -w @lab6/web
+
+> @lab6/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/apps/web
+
+ ✓ src/exercises/ex0-2-feed-delta/buildEvidenceForm.test.ts (11 tests) 11ms
+ ✓ src/exercises/ex0-1-react19-auth/mountApp.test.tsx (5 tests) 23ms
+ ✓ src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx (12 tests) 403ms
+ ✓ src/exercises/ex0-1-react19-auth/useAuthUser.test.ts (7 tests) 24ms
+ ✓ src/types/post.test.ts (13 tests) 5ms
+ ✓ src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts (11 tests) 5ms
+ ✓ src/exercises/ex0-2-feed-delta/mergePost.test.ts (7 tests) 4ms
+
+ Test Files  7 passed (7)
+      Tests  66 passed (66)
+   Start at  12:15:25
+   Duration  1.42s (environment 62%, tests 14%, setup 11%, import 7%, transform 5%, worker 1%)
+
+Environment  jsdom was created 7 times · 2.10s total, 62% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+[exit 0]

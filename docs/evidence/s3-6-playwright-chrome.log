@@ -1,0 +1,24 @@
+$ npx playwright test   (Chrome, bản đúng)
+  7 passed (4.3s)
+
+$ mutation 1: nút Chia sẻ chỉ còn icon, không có tên
+  ✘  5 [chromium] › tests/e2e/feed-a11y.spec.ts:61:1 › each post card exposes Like and Verify as toggle buttons and Share as a plain button (5.5s)
+    Error: expect(locator).not.toHaveAttribute() failed
+  1 failed
+  6 passed (10.1s)
+
+$ mutation 2: nút Thích bỏ aria-pressed
+  ✘  5 [chromium] › tests/e2e/feed-a11y.spec.ts:61:1 › each post card exposes Like and Verify as toggle buttons and Share as a plain button (5.4s)
+    Error: expect(locator).toHaveCount(expected) failed
+  1 failed
+  6 passed (10.0s)
+
+$ mutation 3: nút Chia sẻ chỉ còn icon ẩn (aria-hidden), không có tên
+  ✘  4 [chromium] › tests/e2e/feed-a11y.spec.ts:53:1 › every button on the page has a non-empty accessible name (441ms)
+  ✘  5 [chromium] › tests/e2e/feed-a11y.spec.ts:61:1 › each post card exposes Like and Verify as toggle buttons and Share as a plain button (5.6s)
+    Error: expect(received).toEqual(expected) // deep equality
+    Error: expect(locator).not.toHaveAttribute() failed
+    Error: element(s) not found
+  2 failed
+  5 passed (10.6s)
+restored

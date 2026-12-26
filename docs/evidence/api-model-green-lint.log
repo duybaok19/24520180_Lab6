@@ -1,0 +1,6 @@
+$ npm run lint -w @lab6/api
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+[exit 0]

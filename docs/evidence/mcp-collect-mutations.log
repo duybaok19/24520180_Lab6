@@ -1,0 +1,20 @@
+## MUTATION collectFiles.ts: s/if (isEnvFile(path)) {/if (false) {/
+     × returns .env files with empty content so secrets are never read 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 28 passed (29)
+## MUTATION collectFiles.ts: s/ > MAX_FILE_BYTES//; s/if ((await stat(full)).size) continue;//
+     × skips files larger than 200 KB 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 28 passed (29)
+## MUTATION collectFiles.ts: s/'node_modules', //
+     × skips node_modules, .git, dist and coverage 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 28 passed (29)
+## MUTATION collectFiles.ts: s/if (buffer.includes(0)) continue;//
+     × skips binary files 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+grep: (standard input): binary file matches
+## MUTATION collectFiles.ts: s/ > MAX_FILE_BYTES/ > MAX_FILE_BYTES * 2/
+     × skips files larger than 200 KB 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 28 passed (29)

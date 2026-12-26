@@ -1,0 +1,9 @@
+$ MUTATION: always insert (no dedupe)
+ ❯ src/exercises/ex0-2-feed-delta/mergePost.test.ts (7 tests | 3 failed) 9ms
+     × returns the very same array when the _id already exists 4ms
+     × keeps the existing post instead of replacing it with a duplicate 1ms
+     × merges many events without ever creating duplicates 1ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+npm error Lifecycle script `test` failed with error:
+npm error command failed

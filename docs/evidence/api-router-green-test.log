@@ -1,0 +1,20 @@
+$ npm run test -w @lab6/api
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /work/lab6/apps/api
+
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 23ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (2 tests) 19ms
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (8 tests) 34ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (6 tests) 4ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 16ms
+
+ Test Files  5 passed (5)
+      Tests  26 passed (26)
+   Start at  12:22:41
+   Duration  337ms (import 68%, tests 15%, transform 15%, worker 2%)
+
+[exit 0]
