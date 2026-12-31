@@ -2,8 +2,12 @@ import { S3Client } from '@aws-sdk/client-s3';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import mongoose from 'mongoose';
+import Pusher from 'pusher';
 import { createInMemoryRateLimitStore, createSlidingWindowLimiter } from './bonus/bonus2-data-layer/rateLimit.js';
 import { createS3AvatarSink } from './exercises/ex1-2-multer-avatar/avatarSink.js';
+import { openMongoPostChangeStream } from './bonus/bonus2-data-layer/mongoPostChangeStream.js';
+import { startPostChangeListener } from './bonus/bonus2-data-layer/postChangeStream.js';
+import { createPostPublisher, readPusherConfig } from './bonus/bonus2-data-layer/pusherPublisher.js';
 import { createS3Signer } from './exercises/ex1-2-express-media/presign.js';
 import { createV2App } from './sprints/sprint-2-signed-upload/app.js';
 import { createMongoPostsStore } from './sprints/sprint-2-signed-upload/mongoPostsStore.js';
@@ -45,10 +49,35 @@ async function main(): Promise<void> {
     // CORS_ORIGINS: danh sách origin cách nhau bằng dấu phẩy, ví dụ https://app.example.com,http://localhost:5173
     ...(process.env.CORS_ORIGINS ? { allowedOrigins: process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) } : {}),
   });
+  // Bài mới trong MongoDB (change stream) -> kênh Pusher "posts". Chỉ bật khi POST_CHANGE_STREAM=1 và chỉ chạy trên một phiên bản server.
+  const listener =
+    process.env.POST_CHANGE_STREAM === '1'
+      ? (() => {
+          const pusher = new Pusher({ ...readPusherConfig(process.env), useTLS: true });
+          return startPostChangeListener({
+            open: openMongoPostChangeStream,
+            publish: createPostPublisher(pusher),
+            cdnBaseUrl: requireEnv('CDN_BASE_URL'),
+            // Chỉ ghi mã và tên lỗi, không ghi nội dung bài hay thông điệp của driver.
+            onIssue: (issue) => console.warn(`post change stream: ${issue.code}${'name' in issue ? ` (${issue.name})` : ''}`),
+          });
+        })()
+      : null;
+
   const port = Number(process.env.PORT ?? 3000);
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`API listening on port ${port}`);
   });
+
+  const shutdown = (): void => {
+    void (async () => {
+      await listener?.stop();
+      server.close();
+      await mongoose.disconnect();
+    })();
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 main().catch((error: unknown) => {

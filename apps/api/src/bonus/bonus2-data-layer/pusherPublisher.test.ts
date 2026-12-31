@@ -25,6 +25,15 @@ describe('readPusherConfig', () => {
     expect(readPusherConfig(env)).toEqual({ appId: 'id1', key: 'key1', secret: 'sec1', cluster: 'ap1' });
   });
 
+  it('trims the values', () => {
+    expect(readPusherConfig({ PUSHER_APP_ID: ' id1 ', PUSHER_KEY: ' key1 ', PUSHER_SECRET: ' sec1 ', PUSHER_CLUSTER: ' ap1 ' })).toEqual({
+      appId: 'id1',
+      key: 'key1',
+      secret: 'sec1',
+      cluster: 'ap1',
+    });
+  });
+
   it.each(['PUSHER_APP_ID', 'PUSHER_KEY', 'PUSHER_SECRET', 'PUSHER_CLUSTER'])('names %s when it is missing or empty, and never prints a value', (name) => {
     for (const bad of [undefined, '', '  ']) {
       let message = '';

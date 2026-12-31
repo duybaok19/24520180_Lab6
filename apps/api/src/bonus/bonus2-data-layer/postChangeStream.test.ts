@@ -172,6 +172,14 @@ describe('startPostChangeListener', () => {
     expect(JSON.stringify(issues)).not.toContain('hunter2');
   });
 
+  it('moves the resume token forward on events it ignores too', async () => {
+    const first = fakeStream([{ _id: { token: 'u1' }, operationType: 'update', fullDocument: doc() }], { error: new Error('down') });
+    const { listener, open } = setup([first.stream, fakeStream([], 'hang').stream]);
+    await until(() => open.mock.calls.length === 2);
+    await listener.stop();
+    expect(open.mock.calls[1]?.[0]).toEqual({ token: 'u1' });
+  });
+
   it('doubles the wait while nothing succeeds, up to 30 seconds', async () => {
     const failures = Array.from({ length: 8 }, () => new Error('down'));
     const { listener, open, sleeps } = setup([...failures, fakeStream([], 'hang').stream]);
@@ -234,5 +242,44 @@ describe('startPostChangeListener', () => {
     await stopping;
     expect(hanging.close).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('stop() waits for a publish that is already in flight', async () => {
+    const { stream } = fakeStream([insert('t1')], 'hang');
+    let finishPublish: () => void = () => undefined;
+    const { listener, publish } = setup([stream], {
+      publish: () =>
+        new Promise<void>((resolve) => {
+          finishPublish = resolve;
+        }),
+    });
+    await until(() => publish.mock.calls.length === 1);
+    let stopped = false;
+    const stopping = listener.stop().then(() => {
+      stopped = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(stopped).toBe(false);
+    finishPublish();
+    await stopping;
+    expect(stopped).toBe(true);
+  });
+
+  it('does not publish an event that arrives after stop() was called', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const stream: PostChangeStream = {
+      close: async () => release(),
+      async *[Symbol.asyncIterator]() {
+        await gate;
+        yield insert('late');
+      },
+    };
+    const { listener, publish, open } = setup([stream]);
+    await until(() => open.mock.calls.length === 1);
+    await listener.stop();
+    expect(publish).not.toHaveBeenCalled();
   });
 });
