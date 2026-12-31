@@ -1,0 +1,83 @@
+$ npm run test -w @lab6/api -- src/sprints/sprint-2-signed-upload/app.test.ts
+
+> @lab6/api@0.1.0 test
+> vitest run src/sprints/sprint-2-signed-upload/app.test.ts
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts (15 tests | 2 failed) 68ms
+   ❯ createV2App (15)
+     ✓ serves the signing route and the posts routes under /api/v2 25ms
+     ✓ protects both mutations with the bearer token 4ms
+     ✓ does not expose any route that serves media bytes (no GridFS style download) 2ms
+     ✓ keeps json bodies small 2ms
+     ✓ hardening (bonus 4) (3)
+       ✓ sends the security headers on every route, including 401 and 404 answers 5ms
+       ✓ sends no CORS headers at all when no allowlist is configured 1ms
+       ✓ applies the allowlist when configured: allowed origin passes, unknown preflight gets 403 2ms
+     ✓ rate limit on the signing route (bonus 2) (5)
+       ✓ answers 429 with Retry-After after the limit, without calling the signer again 3ms
+       ✓ counts each signed-in user separately 3ms
+       ✓ does not spend the quota of requests that fail authentication 3ms
+       ✓ does not limit the posts routes 2ms
+       ✓ has no limit at all when no limiter is configured, and nothing is logged 3ms
+     ❯ avatar route (Multer) (3)
+       × is mounted at POST /api/v2/users/me/avatar when a sink is configured 7ms
+       ✓ does not exist when no sink is configured 1ms
+       × requires the bearer token 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sprints/sprint-2-signed-upload/app.test.ts > createV2App > avatar route (Multer) > is mounted at POST /api/v2/users/me/avatar when a sink is configured
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts:146:26
+    144|         .set('Authorization', 'Bearer good')
+    145|         .attach('avatar', png, { filename: 'me.png', contentType: 'ima…
+    146|       expect(res.status).toBe(201);
+       |                          ^
+    147|       expect(res.body).toEqual({ avatarUrl: 'https://cdn.example.com/a…
+    148|       expect(res.headers['x-content-type-options']).toBe('nosniff');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sprints/sprint-2-signed-upload/app.test.ts > createV2App > avatar route (Multer) > requires the bearer token
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ src/sprints/sprint-2-signed-upload/app.test.ts:164:26
+    162|       const { app } = setup({ avatarSink: sink });
+    163|       const res = await request(app).post('/api/v2/users/me/avatar').a…
+    164|       expect(res.status).toBe(401);
+       |                          ^
+    165|       expect(sink.save).not.toHaveBeenCalled();
+    166|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  03:38:01
+   Duration  364ms (import 53%, transform 23%, tests 23%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <repo>/apps/api
+npm error command failed
+npm error command sh -c vitest run src/sprints/sprint-2-signed-upload/app.test.ts
+[exit 1]

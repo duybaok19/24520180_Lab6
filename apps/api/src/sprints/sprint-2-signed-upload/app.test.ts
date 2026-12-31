@@ -5,7 +5,7 @@ import { createInMemoryRateLimitStore, createSlidingWindowLimiter } from '../../
 import { createV2App } from './app.js';
 import type { PostsStore } from './postsRouter.js';
 
-function setup(extra: Partial<Pick<Parameters<typeof createV2App>[0], 'allowedOrigins' | 'rateLimiter'>> = {}) {
+function setup(extra: Partial<Pick<Parameters<typeof createV2App>[0], 'allowedOrigins' | 'rateLimiter' | 'avatarSink'>> = {}) {
   const verifyToken = vi.fn(async (token: string) => {
     if (token === 'other') return { uid: 'user-2' };
     if (token !== 'good') throw new Error('bad token');
@@ -129,6 +129,40 @@ describe('createV2App', () => {
       for (let i = 0; i < 3; i += 1) expect((await sign(app)).status).toBe(200);
       expect(warn).not.toHaveBeenCalled();
       warn.mockRestore();
+    });
+  });
+
+  describe('avatar route (Multer)', () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    const avatarSink = () => ({ save: vi.fn(async ({ uid }: { uid: string }) => `avatars/${uid}/a.png`) });
+
+    it('is mounted at POST /api/v2/users/me/avatar when a sink is configured', async () => {
+      const sink = avatarSink();
+      const { app } = setup({ avatarSink: sink });
+      const res = await request(app)
+        .post('/api/v2/users/me/avatar')
+        .set('Authorization', 'Bearer good')
+        .attach('avatar', png, { filename: 'me.png', contentType: 'image/png' });
+      expect(res.status).toBe(201);
+      expect(res.body).toEqual({ avatarUrl: 'https://cdn.example.com/avatars/user-1/a.png' });
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+    });
+
+    it('does not exist when no sink is configured', async () => {
+      const { app } = setup();
+      const res = await request(app)
+        .post('/api/v2/users/me/avatar')
+        .set('Authorization', 'Bearer good')
+        .attach('avatar', png, { filename: 'me.png', contentType: 'image/png' });
+      expect(res.status).toBe(404);
+    });
+
+    it('requires the bearer token', async () => {
+      const sink = avatarSink();
+      const { app } = setup({ avatarSink: sink });
+      const res = await request(app).post('/api/v2/users/me/avatar').attach('avatar', png, { filename: 'me.png', contentType: 'image/png' });
+      expect(res.status).toBe(401);
+      expect(sink.save).not.toHaveBeenCalled();
     });
   });
 });
