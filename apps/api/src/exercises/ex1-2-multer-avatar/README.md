@@ -7,7 +7,7 @@
 
 Thứ tự xử lý (không đổi được):
 1. `requireAuth` (Firebase Bearer token) chạy **trước** Multer. Chưa đăng nhập thì trả 401 mà không đọc thân yêu cầu.
-2. Multer `memoryStorage` với `limits`: `fileSize` = 2 MiB (`AVATAR_MAX_BYTES`), `files` = 1, `fields` = 0, `parts` = 2.
+2. Multer `memoryStorage` với `limits`: `fileSize` = 2 MiB (`AVATAR_MAX_BYTES`), `files` = 1, `fields` = 0, `parts` = 1.
 3. `fileFilter` **đồng bộ** (không `async`, không callback trễ): chỉ nhận `image/jpeg`, `image/png`, `image/webp`. `fileFilter` của Multer chỉ thấy tên và MIME khai báo, không thấy nội dung, nên đây mới là lớp lọc đầu.
 4. Khi tệp đã nằm trong bộ nhớ: `sniffImageType(bytes)` phải ra đúng loại ảnh **và trùng với MIME khai báo**. Không trùng thì từ chối. Đây là lớp magic byte thật.
 5. Chỉ sau khi qua cả hai lớp mới gọi `sink.save({ uid, bytes, contentType })`. `uid` lấy từ token, không bao giờ từ thân yêu cầu.
