@@ -83,12 +83,19 @@ describe('POST /api/v2/users/me/avatar', () => {
     expect(sink.save).not.toHaveBeenCalled();
   });
 
-  it('checks the token before reading the body: an oversized file without a token is 401, not 413', async () => {
-    const { app } = setup();
-    const res = await request(app)
+  it('checks the token before Multer sees the body: bodies Multer would reject still get 401', async () => {
+    // Dùng thân nhỏ: server trả lời sớm với thân lớn có thể làm client gặp ECONNRESET tùy hệ điều hành (macOS), nên test không phụ thuộc vào đó.
+    const { app, sink } = setup();
+    const wrongType = await request(app).post(URL_PATH).attach('avatar', Buffer.from('hello'), { filename: 'a.txt', contentType: 'text/plain' });
+    expect(wrongType.status).toBe(401);
+    const wrongField = await request(app).post(URL_PATH).attach('photo', image('png'), { filename: 'me.png', contentType: 'image/png' });
+    expect(wrongField.status).toBe(401);
+    const extraField = await request(app)
       .post(URL_PATH)
-      .attach('avatar', image('png', AVATAR_MAX_BYTES + 1), { filename: 'me.png', contentType: 'image/png' });
-    expect(res.status).toBe(401);
+      .field('uid', 'someone-else')
+      .attach('avatar', image('png'), { filename: 'me.png', contentType: 'image/png' });
+    expect(extraField.status).toBe(401);
+    expect(sink.save).not.toHaveBeenCalled();
   });
 
   it('returns 401 for a bad token', async () => {
