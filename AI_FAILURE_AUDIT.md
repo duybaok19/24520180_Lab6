@@ -32,6 +32,8 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 | 23 | Bonus 2 | Migration chưa từng chạy trên PostgreSQL thật nhưng test đọc văn bản dễ gây cảm giác đã đúng | Đối chiếu việc chạy được và không chạy được | ghi [~] |
 | 24 | Bonus 3 | SDK MCP không kiểm tra `Mcp-Method` với yêu cầu kiểu cũ | Chạy thử trực tiếp bộ xử lý | `1117be4` |
 | 25 | Bonus 3 | Văn bản mô hình/PR đăng lên PR có thể chứa `@mention`, HTML, liên kết | Thiết kế phòng thủ + phá thử | `e37be03`, `cf82ae3` |
+| 26 | Multer | Slide ghi dùng `fileFilter` với mảng magic byte, nhưng `fileFilter` của Multer chỉ thấy tên và MIME khai báo, không thấy byte nội dung | Đọc contract Multer + test: PNG khai báo nhưng thân `MZ` vẫn qua `fileFilter` | `3bf85ab` |
+| 27 | Multer, change stream | Script phá thử báo "caught" vì tệp test của chính AI không biên dịch được (ký tự xuống dòng nằm giữa chuỗi), không phải vì test bắt được lỗi | `typecheck` đỏ và đối chiếu: mutant "clientRequestId always sent" vừa sống sót vừa "caught" ở hai lần chạy | `fbb3417` |
 
 ## Chi tiết
 
@@ -210,19 +212,35 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - **(3) Nguyên nhân gốc:** coi lời của mô hình là đáng tin vì "do chính ta gọi".
 - **(4) Cách sửa đã kiểm chứng:** thoát `& < > | [ ]` và chèn ký tự độ rộng 0 sau `@`, ghi chú đặt trong khối trích dẫn, giới hạn độ dài, và dòng "Cần người duyệt xác nhận" luôn nằm cuối, không có chữ nào nói rằng đã duyệt hay đã gộp (`e37be03`, `cf82ae3`). Phá thử 33/33 bị bắt sau khi bổ sung hai lần (`docs/evidence/b3-4-mutation.log`, `b3-5-mutation.log`).
 
+### 26. `fileFilter` của Multer không thấy nội dung tệp
+- **Ngày / Bài:** 2026-12-29, Ex 1.2 (tuyến avatar Multer)
+- **(1) Prompt:** "Multer >= 2.3.0, `fileFilter` đồng bộ, kiểm tra magic byte, giới hạn 2 MiB" (theo slide Ex 1.2).
+- **(2) Output sai (nguy cơ):** đặt kiểm tra magic byte trong `fileFilter` như slide gợi ý. Nhưng `fileFilter` chạy trước khi nhận byte, chỉ có tên trường, tên tệp và MIME do client khai. Một tệp `MZ...` khai là `image/png` sẽ qua bộ lọc.
+- **(3) Nguyên nhân gốc:** slide gộp hai lớp khác nhau (lọc theo siêu dữ liệu và kiểm tra nội dung) vào một chỗ.
+- **(4) Cách sửa đã kiểm chứng:** `fileFilter` đồng bộ chỉ lọc MIME; sau khi Multer đã đưa tệp vào bộ nhớ (`memoryStorage`) mới `sniffImageType` và so với MIME khai báo, rồi mới gọi `sink.save`. Test "executable claims to be PNG" và đột biến "magic byte check removed" / "sink called before the checks" đều đỏ (`docs/evidence/m1-mutation.log`, 35 bị bắt, 3 còn sống là các lớp chặn chồng nhau đã giải thích trong log).
+
+### 27. Kết quả phá thử "caught" vì test hỏng, không phải vì test mạnh
+- **Ngày / Bài:** 2026-12-30, change stream sang Pusher
+- **(1) Prompt:** "thêm test cho đột biến còn sống" (AI tự viết lại tệp test bằng script).
+- **(2) Output sai:** chuỗi `' key1\n'` trong script sinh ra ký tự xuống dòng thật nên tệp test không biên dịch. Mọi đột biến bị tính "CAUGHT" vì cả tệp lỗi cú pháp. Cùng lúc, một test dùng tham số mặc định nên `insert('bad', undefined)` thực ra truyền tài liệu hợp lệ.
+- **(3) Nguyên nhân gốc:** script phá thử chỉ xem mã thoát khác 0; không phân biệt test đỏ vì lỗi biên dịch với test đỏ vì khẳng định.
+- **(4) Cách sửa đã kiểm chứng:** chạy `typecheck` ngay sau khi sửa test, sửa chuỗi, đổi `insert` dùng tham số rest để phân biệt "không truyền" với `undefined`, rồi chạy lại toàn bộ phá thử: 44/45 bị bắt, 1 sống sót là đột biến tương đương (`docs/evidence/m2-mutation.log`).
+
 ## Rủi ro còn mở (ghi lại cho trung thực)
 - Mongoose 8 (đề yêu cầu) kéo `mongodb` driver có 2 cảnh báo mức critical trong `npm audit`; bản vá nằm ở Mongoose 9 (thay đổi lớn). Chưa nâng cấp, cần quyết định của người dùng.
 - Bộ quét `check_env_leaks` chạy trên chính repo báo 8 kết quả, tất cả là dữ liệu giả trong test hoặc tài liệu (`docs/evidence/mcp-dogfood-findings.txt`): đây là báo động giả, không phải rò rỉ thật.
 - `mongoPostsStore.ts` là lớp mỏng nối Mongoose, chưa có test tự động (cần MongoDB thật).
 - Kiểm tra magic byte dựa vào `head` do client gửi; client độc hại có thể gửi giả. Chỉ là một lớp, cùng với giới hạn kích thước và URL ký ngắn hạn.
 - Index `Post` giữ `createdAt: -1` (slide HW1 ghi `1`): đúng cho truy vấn "mới nhất trước".
-- CI có thêm Playwright nhưng chưa chạy trên GitHub; trình duyệt tải về bị chặn trong môi trường làm bài nên e2e và Lighthouse được chạy bằng Google Chrome cài sẵn.
-- Triển khai trực tuyến, DSN Sentry thật và Lighthouse trên URL thật do sinh viên làm trên tài khoản của mình (điểm 100 ở trên là bản build cục bộ).
+- CI (build, test, Playwright) đã chạy xanh 3 lần trên GitHub Actions. Trong môi trường làm bài, trình duyệt tải về bị chặn nên e2e cục bộ dùng Google Chrome cài sẵn (`PW_CHANNEL=chrome`).
+- Đã triển khai lên Vercel, Sentry nhận lỗi thật (`LAB6-1`), Lighthouse trên URL thật: Performance 100, Accessibility 100, Best Practices 96, SEO 91 (ảnh chụp nằm trong báo cáo Word). Trang chưa có meta description nên SEO 91.
 - Ảnh mẫu dùng host hư cấu `cdn.example.com` nên Lighthouse báo `errors-in-console` (ảnh không tải được).
 - Bonus 1: `mongoPostsStore.ts` (ánh xạ lỗi trùng khóa 11000 và `findByClientRequestId`) chưa có test tự động vì cần MongoDB thật. Khi thử lại sau khi PUT ảnh đã thành công, ảnh cũ trên kho thành tệp mồ côi (khóa mới được ký lại) và chấp nhận. Hàng đợi offline lưu ảnh trong IndexedDB của trình duyệt (riêng tư trên máy dùng chung, có hạn mức dung lượng).
-- Bonus 2: schema Prisma và migration chưa được `prisma validate` hay chạy trên PostgreSQL thật (mạng chặn `binaries.prisma.sh`); Prisma 7 cần driver adapter (`@prisma/adapter-pg`) chưa được duyệt cài nên server chưa nối PostgreSQL. Giới hạn tần suất chỉ đúng trong một tiến trình (kho bộ nhớ, không phải Redis), yêu cầu bị từ chối vẫn được đếm. Change stream MongoDB sang Pusher chưa làm.
+- Bonus 2: migration đã chạy thật trên PostgreSQL 16 (Docker): `prisma validate`, `migrate deploy`, `migrate status` đều đạt, chỉ mục `(target_id, action_timestamp)` và trigger có mặt, `UPDATE` bị chặn bởi trigger append-only. Tuy vậy Prisma 7 cần driver adapter (`@prisma/adapter-pg`) chưa được duyệt cài nên server chưa nối PostgreSQL. Giới hạn tần suất chỉ đúng trong một tiến trình (kho bộ nhớ, không phải Redis), yêu cầu bị từ chối vẫn được đếm. Change stream MongoDB sang Pusher đã làm (xem dưới), Redis vẫn là kho trong bộ nhớ (slide ghi Redis là tùy chọn).
 - Bonus 3: chưa gọi Gemini thật (tên mô hình mặc định `gemini-2.5-flash` có thể cần đổi; cấu trúc phản hồi của Interactions API được suy ra từ typings của `@google/genai` 3.12). `pr-review.yml` chưa chạy trên GitHub, các action ghim theo thẻ phiên bản chứ chưa ghim theo SHA, và branch protection do chủ kho bật. Cổng MCP HTTP chỉ chặn Origin/Host và chỉ nghe `127.0.0.1`, không phải xác thực: không mở ra mạng ngoài khi chưa có xác thực.
 - Bonus 4: CSP/HSTS đặt cho API (trả JSON); CSP của trang web phải đặt ở nơi triển khai (header của host tĩnh), chưa làm. Độ tương phản và vùng chạm được đo trên các trang mẫu, không phải mọi màn hình.
+- Tuyến avatar Multer: không quét mã độc, không giới hạn tần suất riêng cho tuyến; hợp đồng kiểm tra bằng test với S3 giả, chưa thử PUT thật lên R2.
+- Change stream sang Pusher: listener có test đầy đủ với stream giả, nhưng lớp keo `mongoPostChangeStream.ts` và việc gọi Pusher thật chưa được chạy (cần MongoDB replica set và khóa Pusher). Resume token chỉ nằm trong bộ nhớ, giao hàng tối đa một lần, chỉ bật trên một phiên bản server (`POST_CHANGE_STREAM=1`).
 
 ## Quy tắc rút ra
 1. Test xanh chưa đủ: luôn phá thử code (mutation) và xem test đỏ, nếu mutant sống thì test yếu.
@@ -231,6 +249,8 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 4. Cấu hình CI chỉ được gọi những gì repo đã cài.
 5. Mọi tool đọc hệ thống tệp phải có test dùng tệp thật nằm ngoài vùng cho phép.
 6. Test đơn vị không thay thế Lighthouse và trình duyệt thật: phải chạy cả hai.
+7. Script phá thử phải phân biệt test đỏ vì lỗi biên dịch với test đỏ vì khẳng định; chạy `typecheck` sau mỗi lần sửa tệp test.
+8. Slide có thể gộp hai lớp bảo vệ vào một chỗ (ví dụ magic byte trong `fileFilter`): đối chiếu với tài liệu thư viện.
 7. Mỗi test phải có đột biến khiến nó đỏ; dữ liệu test phải tách được từng tiêu chí.
 8. Kiểm tra bằng chứng bằng `git ls-files`, không chỉ bằng việc tệp có trên đĩa.
 9. Khi công cụ phá thử báo kết quả bất thường (tất cả sống hoặc tất cả chết), kiểm tra chính công cụ bằng một ca đã biết trước khi kết luận về test.

@@ -26,6 +26,7 @@ Quy tắc cho mọi AI agent làm việc trong repo này (chuẩn AAIF).
 Mỗi bước 1 commit nhỏ (atomic). Không gộp nhiều việc vào một commit.
 
 ## Cấm tuyệt đối
+- Multer < 2.3.0, `multer.diskStorage` cho tệp người dùng tải lên, `fileFilter` bất đồng bộ, tin `file.mimetype` mà không kiểm tra magic byte.
 - `gridfs-stream`, `multer-gridfs-storage`, `ReactDOM.render`, Firebase v8, Create React App, MCP v1 `server.tool()`, `maxSteps`.
 - Package Node `form-data` trong code trình duyệt (dùng `FormData` có sẵn).
 - URL `*.herokuapp.com`.

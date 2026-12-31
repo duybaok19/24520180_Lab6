@@ -28,7 +28,7 @@
 12. `DATABASE_URL` chỉ xuất hiện trong `.env.example` với giá trị rỗng.
 
 ## Không làm được trong môi trường này (ghi trung thực)
-- Không có PostgreSQL thật ở đây, nên migration chưa chạy thật: bạn chạy `prisma migrate` trên máy (lệnh ở cuối `README.md` gốc) và chụp màn hình bảng/chỉ mục.
+- (Đã xử lý) Migration đã chạy thật trên PostgreSQL 16 trong Docker: `prisma validate`, `migrate deploy`, `migrate status`, bảng có chỉ mục `(target_id, action_timestamp)` và trigger; `UPDATE` bị chặn. Ảnh chụp nằm trong báo cáo.
 - Prisma 7 chạy qua driver adapter; adapter chưa được duyệt cài (`@prisma/adapter-pg`), nên chưa nối server vào Postgres thật. Lớp repository đã tách khỏi client để nối sau.
 - Slide ghi "Redis INCR/EXPIRE nguyên tử": ở đây là mô phỏng trong bộ nhớ một tiến trình, không phải bảo đảm nguyên tử giữa nhiều tiến trình.
 

@@ -43,8 +43,8 @@ Bản HTTP không trạng thái (`POST http://127.0.0.1:3333/mcp`): `npm run sta
 Đo LCP/INP/CLS trên bản build: `E2E_PREVIEW=1 npm run e2e -- perf-trace`. Thử hàng đợi offline bằng tay: mở `/#/offline-demo`.
 Bảng review PR cục bộ (không cần khóa, chỉ quét bí mật): `npm run review:pr -w @lab6/mcp-audit-server -- . review.md`; có `GEMINI_API_KEY` trong môi trường thì thêm ghi chú của Gemini.
 
-## Bonus 2: chạy migration PostgreSQL thật (sinh viên tự làm)
-Môi trường làm bài không có PostgreSQL và chặn tải engine của Prisma, nên migration mới được kiểm tra bằng test đọc tệp. Trên máy của bạn (cần một PostgreSQL, ví dụ Docker hoặc Neon; chuỗi kết nối chỉ nằm trong `.env`, không dán vào chat hay commit):
+## Bonus 2: chạy migration PostgreSQL thật (đã chạy trên PostgreSQL 16 trong Docker)
+Trong môi trường làm bài không có PostgreSQL và tải engine của Prisma bị chặn, nên các test chỉ đọc tệp; migration đã được chạy thật trên máy sinh viên bằng các lệnh dưới đây (cần một PostgreSQL, ví dụ Docker hoặc Neon; chuỗi kết nối chỉ nằm trong `.env`, không dán vào chat hay commit). Trên máy của bạn (cần một PostgreSQL, ví dụ Docker hoặc Neon; chuỗi kết nối chỉ nằm trong `.env`, không dán vào chat hay commit):
 ```bash
 cd apps/api
 set -a; source ../../.env; set +a        # nạp DATABASE_URL vào shell hiện tại
@@ -57,6 +57,10 @@ psql "$DATABASE_URL" -c "INSERT INTO moderation_audit_log(actor_id,action,target
 psql "$DATABASE_URL" -c "UPDATE moderation_audit_log SET reason='x'"                      # chụp: phải lỗi "append-only"
 ```
 Cần chụp màn hình: kết quả `migrate status`, `\d+ moderation_audit_log`, và lỗi của lệnh `UPDATE`. Muốn nối server vào PostgreSQL còn cần driver adapter của Prisma 7 (`@prisma/adapter-pg`), chưa được cài vì chưa hỏi bạn.
+
+## Tuyến avatar (Multer) và change stream sang Pusher
+- `POST /api/v2/users/me/avatar` (multipart, trường `avatar`, tối đa 2 MiB, JPEG/PNG/WebP): Multer >= 2.3.0 với `memoryStorage`, xác thực trước khi đọc thân, `fileFilter` đồng bộ lọc MIME, magic byte phải khớp MIME khai báo rồi mới ghi lên R2 ở `avatars/<uid>/<uuid>.<đuôi>`. Contract: `apps/api/src/exercises/ex1-2-multer-avatar/README.md`.
+- Bật `POST_CHANGE_STREAM=1` (cùng 4 biến `PUSHER_*`, MongoDB dạng replica set, chỉ một phiên bản server) thì mỗi bài mới chèn vào MongoDB được đẩy ra kênh `posts`, sự kiện `inserted`. Contract: mục "Change stream" trong `apps/api/src/bonus/bonus2-data-layer/README.md`.
 
 ## Bonus 3: bật CI review PR (sinh viên tự làm trên GitHub)
 1. Settings > Secrets and variables > Actions: tạo secret `GEMINI_API_KEY` (không bắt buộc; thiếu thì chỉ đăng bảng quét bí mật).
