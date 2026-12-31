@@ -1,0 +1,6 @@
+CAUGHT   mount: route never mounted (3 failed)
+CAUGHT   mount: always mounted with a fake sink (1 failed)
+CAUGHT   mount: mounted after errorHandler (1 failed)
+CAUGHT   mount: mounted before security headers (2 failed)
+CAUGHT   mount: wrong path (3 failed)
+DONE

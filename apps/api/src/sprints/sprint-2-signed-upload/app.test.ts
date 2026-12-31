@@ -157,6 +157,22 @@ describe('createV2App', () => {
       expect(res.status).toBe(404);
     });
 
+    it('answers a storage failure with the app error handler (json, no details)', async () => {
+      const { app } = setup({
+        avatarSink: {
+          save: async () => {
+            throw new Error('bucket secret-name exploded');
+          },
+        },
+      });
+      const res = await request(app)
+        .post('/api/v2/users/me/avatar')
+        .set('Authorization', 'Bearer good')
+        .attach('avatar', png, { filename: 'me.png', contentType: 'image/png' });
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({ error: 'internal_error' });
+    });
+
     it('requires the bearer token', async () => {
       const sink = avatarSink();
       const { app } = setup({ avatarSink: sink });

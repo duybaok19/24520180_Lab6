@@ -1,0 +1,173 @@
+$ sh -c npm run typecheck && npm run lint && npm run test
+
+> 24520180-lab6@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/mcp-audit-server@0.1.0 typecheck
+> tsc --noEmit
+
+
+> 24520180-lab6@0.1.0 lint
+> npm run lint --workspaces --if-present
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+
+> @lab6/web@0.1.0 lint
+> eslint .
+
+
+> @lab6/mcp-audit-server@0.1.0 lint
+> eslint .
+
+
+> 24520180-lab6@0.1.0 test
+> npm run test --workspaces --if-present
+
+
+> @lab6/api@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ✓ src/sprints/sprint-2-signed-upload/postsRouter.test.ts (18 tests) 97ms
+ ✓ src/exercises/ex1-2-multer-avatar/avatarRouter.test.ts (28 tests) 86ms
+ ✓ src/sprints/sprint-2-signed-upload/app.test.ts (16 tests) 76ms
+ ✓ src/bonus/bonus4-hardening/corsAllowlist.test.ts (18 tests) 48ms
+ ✓ src/bonus/bonus2-data-layer/rateLimit.test.ts (12 tests) 42ms
+ ✓ src/exercises/ex1-2-express-media/mediaRouter.test.ts (10 tests) 50ms
+ ✓ src/exercises/ex1-2-express-media/errorHandler.test.ts (4 tests) 40ms
+ ✓ src/exercises/ex1-2-express-media/requireAuth.test.ts (5 tests) 37ms
+ ✓ src/bonus/bonus4-hardening/securityHeaders.test.ts (5 tests) 27ms
+ ✓ src/homework/hw1-media-api/legacyDebt.test.ts (7 tests) 20ms
+ ✓ src/bonus/bonus2-data-layer/auditLogRepository.test.ts (14 tests) 12ms
+ ✓ src/exercises/ex1-2-express-media/presign.test.ts (5 tests) 20ms
+ ✓ src/exercises/ex1-2-express-media/postModel.test.ts (7 tests) 8ms
+ ✓ src/exercises/ex1-2-multer-avatar/avatarSink.test.ts (12 tests) 8ms
+ ✓ src/bonus/bonus2-data-layer/userRoleRepository.test.ts (7 tests) 5ms
+ ✓ src/bonus/bonus2-data-layer/schema.test.ts (11 tests) 5ms
+ ✓ src/exercises/ex1-2-express-media/signRequestSchema.test.ts (7 tests) 6ms
+ ✓ src/bonus/bonus2-data-layer/sqlClient.test.ts (4 tests) 4ms
+ ✓ src/sprints/sprint-2-signed-upload/sniffImageType.test.ts (7 tests) 3ms
+
+ Test Files  19 passed (19)
+      Tests  197 passed (197)
+   Start at  03:38:38
+   Duration  1.31s (import 67%, tests 25%, transform 6%, worker 2%)
+
+    Isolate  19 workers spawned · ~69ms startup each (spawn + environment, per file)
+             at least ~369ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+> @lab6/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/apps/web
+
+ ✓ src/exercises/ex0-1-react19-auth/AuthDialog.test.tsx (12 tests) 472ms
+ ✓ src/sprints/sprint-2-media-upload/ImageUpload.test.tsx (8 tests) 465ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidenceUploadForm.test.tsx (5 tests) 252ms
+ ✓ src/homework/hw1-media-social/FeedApp.test.tsx (18 tests) 1229ms
+ ✓ src/homework/hw1-media-social/RealApp.test.tsx (8 tests) 352ms
+ ✓ src/sprints/sprint-1-evidence-feed/EvidencePostCard.test.tsx (8 tests) 147ms
+ ✓ src/exercises/ex0-2-feed-delta/PostList.test.tsx (10 tests) 160ms
+ ✓ src/homework/hw3-streak-tracker/StreakTracker.test.tsx (11 tests) 165ms
+ ✓ src/sprints/sprint-1-evidence-feed/StoriesStrip.test.tsx (6 tests) 93ms
+ ✓ src/sprints/sprint-1-evidence-feed/FeedDemo.test.tsx (3 tests) 97ms
+ ✓ src/sprints/sprint-1-evidence-feed/PostStream.test.tsx (3 tests) 93ms
+ ✓ src/exercises/ex0-1-react19-auth/mountApp.test.tsx (5 tests) 26ms
+stderr | src/lib/AppErrorBoundary.test.tsx > AppErrorBoundary > renders children when nothing fails
+
+
+stderr | src/lib/AppErrorBoundary.test.tsx > AppErrorBoundary > shows an accessible alert instead of a blank page when a child throws, without leaking the error text
+
+
+ ✓ src/lib/AppErrorBoundary.test.tsx (2 tests) 64ms
+ ✓ src/bonus/bonus4-hardening/useStreamedText.test.tsx (4 tests) 28ms
+ ✓ src/homework/hw1-media-social/useLiveFeed.test.ts (14 tests) 32ms
+ ✓ src/bonus/bonus1-offline/useOnlineFlush.test.tsx (4 tests) 21ms
+ ✓ src/exercises/ex0-2-feed-delta/useSocialFeed.test.ts (8 tests) 25ms
+ ✓ src/exercises/ex0-1-react19-auth/useAuthUser.test.ts (7 tests) 20ms
+ ✓ src/sprints/sprint-1-evidence-feed/usePusherDelta.test.ts (4 tests) 20ms
+ ✓ src/sprints/sprint-2-media-upload/uploadEvidence.test.ts (12 tests) 15ms
+ ✓ src/homework/hw3-streak-tracker/scenarios.test.ts (15 tests) 8ms
+ ✓ src/exercises/ex0-2-feed-delta/buildEvidenceForm.test.ts (11 tests) 8ms
+ ✓ src/bonus/bonus1-offline/offlineQueue.test.ts (10 tests) 8ms
+ ✓ src/homework/hw1-media-social/fetchPosts.test.ts (6 tests) 9ms
+ ✓ src/types/post.test.ts (14 tests) 6ms
+ ✓ src/homework/hw3-streak-tracker/standings.test.ts (16 tests) 6ms
+ ✓ src/homework/hw3-streak-tracker/streak.test.ts (18 tests) 6ms
+ ✓ src/lib/observability.test.ts (14 tests) 6ms
+ ✓ src/exercises/ex0-1-react19-auth/credentialsSchema.test.ts (11 tests) 5ms
+ ✓ src/homework/hw1-media-social/feedReducer.test.ts (14 tests) 5ms
+ ✓ src/bonus/bonus4-hardening/contrast.test.ts (12 tests) 4ms
+ ✓ src/homework/hw1-media-social/readPublicConfig.test.ts (5 tests) 5ms
+ ✓ src/bonus/bonus4-hardening/darkTheme.test.ts (18 tests) 5ms
+ ✓ src/sprints/sprint-2-media-upload/putFileXhr.test.ts (5 tests) 4ms
+ ✓ src/sprints/sprint-1-evidence-feed/types.test.ts (5 tests) 4ms
+ ✓ src/bonus/bonus4-hardening/frameBatcher.test.ts (5 tests) 4ms
+ ✓ src/bonus/bonus1-offline/clientRequestId.test.ts (7 tests) 4ms
+ ✓ src/exercises/ex0-2-feed-delta/mergePost.test.ts (7 tests) 4ms
+
+ Test Files  38 passed (38)
+      Tests  345 passed (345)
+   Start at  03:38:39
+   Duration  8.21s (environment 57%, tests 18%, setup 10%, import 9%, transform 5%, worker 1%)
+
+Environment  jsdom was created 38 times · 12.32s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> @lab6/mcp-audit-server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/packages/mcp-audit-server
+
+ ✓ src/bonus/bonus3-mcp-http/workflow.test.ts (10 tests) 6ms
+ ✓ src/bonus/bonus3-mcp-http/reviewTable.test.ts (19 tests) 12ms
+ ✓ src/bonus/bonus3-mcp-http/reviewRun.test.ts (6 tests) 5ms
+ ✓ src/bonus/bonus3-mcp-http/mcpNodeServer.test.ts (12 tests) 60ms
+ ✓ src/bonus/bonus3-mcp-http/geminiClient.test.ts (10 tests) 10ms
+ ✓ src/homework/hw2-mcp-dev-agent/createDevAgentServer.test.ts (21 tests) 82ms
+ ✓ src/homework/hw2-mcp-dev-agent/devAgentServer.stdio.test.ts (1 test) 411ms
+   ✓ stdio entry src/dev-agent-server.ts (1)
+     ✓ keeps stdout for JSON-RPC only, logs to stderr, and lists the three tools 410ms
+ ✓ src/homework/hw2-mcp-dev-agent/realBrowser.integration.test.ts (1 test | 1 skipped) 221ms
+ ✓ src/bonus/bonus3-mcp-http/mcpHttp.test.ts (32 tests) 71ms
+ ✓ src/exercises/ex2-1-mcp-server/createAuditServer.test.ts (8 tests) 62ms
+ ✓ src/homework/hw2-mcp-dev-agent/createQaAgent.test.ts (6 tests) 32ms
+ ✓ src/exercises/ex2-2-agent-loop/createDevAgent.test.ts (5 tests) 35ms
+ ✓ src/exercises/ex2-1-mcp-server/collectFiles.test.ts (5 tests) 16ms
+ ✓ src/bonus/bonus3-mcp-http/geminiAgent.test.ts (13 tests) 8ms
+ ✓ src/bonus/bonus3-mcp-http/geminiTools.test.ts (15 tests) 6ms
+ ✓ src/exercises/ex2-1-mcp-server/auditWcagButtons.test.ts (15 tests) 5ms
+ ✓ src/homework/hw2-mcp-dev-agent/auditAriaSnapshot.test.ts (11 tests) 5ms
+ ✓ src/homework/hw2-mcp-dev-agent/proposeA11yPatch.test.ts (9 tests) 5ms
+ ✓ src/homework/hw2-mcp-dev-agent/playwrightSnapshot.test.ts (3 tests) 4ms
+ ✓ src/exercises/ex2-1-mcp-server/scanEnvLeaks.test.ts (9 tests) 4ms
+ ✓ src/exercises/ex2-2-agent-loop/agentPolicy.test.ts (3 tests) 2ms
+
+ Test Files  21 passed (21)
+      Tests  213 passed | 1 skipped (214)
+   Start at  03:38:47
+   Duration  1.26s (tests 45%, import 37%, transform 16%, worker 2%)
+
+    Isolate  21 workers spawned · ~59ms startup each (spawn + environment, per file)
+             at least ~353ms faster with isolate: false — reuses workers across files instead of one per file
+
+[exit 0]
