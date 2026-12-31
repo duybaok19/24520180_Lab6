@@ -1,0 +1,50 @@
+$ npm run test -w @lab6/api -- src/bonus/bonus2-data-layer/postChangeStream src/bonus/bonus2-data-layer/pusherPublisher
+
+> @lab6/api@0.1.0 test
+> vitest run src/bonus/bonus2-data-layer/postChangeStream src/bonus/bonus2-data-layer/pusherPublisher
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ src/bonus/bonus2-data-layer/pusherPublisher.test.ts (0 test)
+ ❯ src/bonus/bonus2-data-layer/postChangeStream.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bonus/bonus2-data-layer/postChangeStream.test.ts [ src/bonus/bonus2-data-layer/postChangeStream.test.ts ]
+Error: Cannot find module './postChangeStream.js' imported from <repo>/apps/api/src/bonus/bonus2-data-layer/postChangeStream.test.ts
+ ❯ src/bonus/bonus2-data-layer/postChangeStream.test.ts:3:1
+      1| import { describe, expect, it, vi } from 'vitest';
+      2| import { serializePost } from '../../sprints/sprint-2-signed-upload/po…
+      3| import {
+       | ^
+      4|   startPostChangeListener,
+      5|   type PostChangeEvent,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/bonus/bonus2-data-layer/pusherPublisher.test.ts [ src/bonus/bonus2-data-layer/pusherPublisher.test.ts ]
+Error: Cannot find module './pusherPublisher.js' imported from <repo>/apps/api/src/bonus/bonus2-data-layer/pusherPublisher.test.ts
+ ❯ src/bonus/bonus2-data-layer/pusherPublisher.test.ts:2:1
+      1| import { describe, expect, it, vi } from 'vitest';
+      2| import { createPostPublisher, readPusherConfig } from './pusherPublish…
+       | ^
+      3|
+      4| describe('createPostPublisher', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  03:40:10
+   Duration  184ms (worker 96%, environment 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>/apps/api
+npm error workspace @lab6/api@0.1.0
+npm error location <repo>/apps/api
+npm error command failed
+npm error command sh -c vitest run src/bonus/bonus2-data-layer/postChangeStream src/bonus/bonus2-data-layer/pusherPublisher
+[exit 1]
