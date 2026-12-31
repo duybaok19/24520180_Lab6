@@ -1,0 +1,28 @@
+$ sh -c npm run test -w @lab6/api -- src/bonus/bonus2-data-layer/postChangeStream src/bonus/bonus2-data-layer/pusherPublisher src/sprints/sprint-2-signed-upload && npm run typecheck -w @lab6/api && npm run lint -w @lab6/api
+
+> @lab6/api@0.1.0 test
+> vitest run src/bonus/bonus2-data-layer/postChangeStream src/bonus/bonus2-data-layer/pusherPublisher src/sprints/sprint-2-signed-upload
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ✓ src/bonus/bonus2-data-layer/postChangeStream.test.ts (24 tests) 43ms
+ ✓ src/sprints/sprint-2-signed-upload/postsRouter.test.ts (18 tests) 92ms
+ ✓ src/bonus/bonus2-data-layer/pusherPublisher.test.ts (8 tests) 5ms
+ ✓ src/sprints/sprint-2-signed-upload/sniffImageType.test.ts (7 tests) 3ms
+ ✓ src/sprints/sprint-2-signed-upload/app.test.ts (16 tests) 66ms
+
+ Test Files  5 passed (5)
+      Tests  73 passed (73)
+   Start at  03:40:40
+   Duration  384ms (import 54%, tests 28%, transform 17%, worker 1%)
+
+
+> @lab6/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @lab6/api@0.1.0 lint
+> eslint .
+
+[exit 0]

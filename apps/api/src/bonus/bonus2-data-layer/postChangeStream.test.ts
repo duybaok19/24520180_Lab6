@@ -95,7 +95,7 @@ describe('startPostChangeListener', () => {
   it('leaves clientRequestId out when the post has none, and trims slashes of the CDN url', async () => {
     const { stream } = fakeStream([insert('t1')], 'hang');
     const queue = [stream];
-    const publish = vi.fn(async () => undefined);
+    const publish = vi.fn(async (_payload: unknown) => undefined);
     const listener = startPostChangeListener({
       open: async () => queue.shift() ?? fakeStream([], 'hang').stream,
       publish,
@@ -218,6 +218,21 @@ describe('startPostChangeListener', () => {
     await until(() => seenSignal !== undefined);
     await listener.stop();
     expect(seenSignal?.aborted).toBe(true);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('stop() while open() is still in flight closes the stream that arrives afterwards', async () => {
+    const hanging = fakeStream([], 'hang');
+    let resolveOpen: (stream: PostChangeStream) => void = () => undefined;
+    const open = vi.fn(() => new Promise<PostChangeStream>((resolve) => {
+      resolveOpen = resolve;
+    }));
+    const listener = startPostChangeListener({ open, publish: async () => undefined, cdnBaseUrl: CDN, onIssue: () => undefined, sleep: async () => undefined });
+    await until(() => open.mock.calls.length === 1);
+    const stopping = listener.stop();
+    resolveOpen(hanging.stream);
+    await stopping;
+    expect(hanging.close).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
   });
 });

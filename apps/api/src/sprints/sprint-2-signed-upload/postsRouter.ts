@@ -49,7 +49,8 @@ const createPostSchema = z.object({
   clientRequestId: z.uuid().optional(),
 });
 
-function serialize(post: StoredPost, cdnBaseUrl: string) {
+/** Hình dạng công khai của một bài: dùng chung cho REST và cho sự kiện Pusher để web chỉ cần một PostSchema. */
+export function serializePost(post: StoredPost, cdnBaseUrl: string) {
   return {
     _id: post._id,
     authorUid: post.authorUid,
@@ -66,7 +67,7 @@ export function createPostsRouter({ verifyToken, store, cdnBaseUrl }: PostsRoute
 
   router.get('/', async (_req, res) => {
     const posts = await store.listLatest(LIST_LIMIT);
-    res.json(posts.map((post) => serialize(post, cdnBaseUrl)));
+    res.json(posts.map((post) => serializePost(post, cdnBaseUrl)));
   });
 
   router.post('/', requireAuth(verifyToken), async (req, res) => {
@@ -83,7 +84,7 @@ export function createPostsRouter({ verifyToken, store, cdnBaseUrl }: PostsRoute
       // Gửi lại cùng một yêu cầu thì trả đúng bài đã lưu, không ghi thêm dòng nào.
       const existing = await store.findByClientRequestId(uid, clientRequestId);
       if (existing) {
-        res.status(200).json(serialize(existing, cdnBaseUrl));
+        res.status(200).json(serializePost(existing, cdnBaseUrl));
         return;
       }
     }
@@ -95,13 +96,13 @@ export function createPostsRouter({ verifyToken, store, cdnBaseUrl }: PostsRoute
         mediaKey: body.mediaKey,
         ...(clientRequestId ? { clientRequestId } : {}),
       });
-      res.status(201).json(serialize(created, cdnBaseUrl));
+      res.status(201).json(serializePost(created, cdnBaseUrl));
     } catch (error) {
       // Hai request song song: request thua cuộc đọc lại bài của request thắng thay vì báo lỗi.
       if (error instanceof DuplicatePostError && clientRequestId) {
         const winner = await store.findByClientRequestId(uid, clientRequestId);
         if (winner) {
-          res.status(200).json(serialize(winner, cdnBaseUrl));
+          res.status(200).json(serializePost(winner, cdnBaseUrl));
           return;
         }
       }
