@@ -34,6 +34,7 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 | 25 | Bonus 3 | Văn bản mô hình/PR đăng lên PR có thể chứa `@mention`, HTML, liên kết | Thiết kế phòng thủ + phá thử | `e37be03`, `cf82ae3` |
 | 26 | Multer | Slide ghi dùng `fileFilter` với mảng magic byte, nhưng `fileFilter` của Multer chỉ thấy tên và MIME khai báo, không thấy byte nội dung | Đọc contract Multer + test: PNG khai báo nhưng thân `MZ` vẫn qua `fileFilter` | `3bf85ab` |
 | 27 | Multer, change stream | Script phá thử báo "caught" vì tệp test của chính AI không biên dịch được (ký tự xuống dòng nằm giữa chuỗi), không phải vì test bắt được lỗi | `typecheck` đỏ và đối chiếu: mutant "clientRequestId always sent" vừa sống sót vừa "caught" ở hai lần chạy | `fbb3417` |
+| 28 | Multer | Test "tệp 2 MiB không token phải là 401" xanh trên Linux nhưng đỏ trên macOS với `ECONNRESET`: server trả lời sớm khi thân chưa đọc hết | Chạy test trên máy sinh viên (macOS) | `c3aad3c` |
 
 ## Chi tiết
 
@@ -225,6 +226,13 @@ Phần lớn lỗi dưới đây do chính AI viết code/test trong repo này v
 - **(2) Output sai:** chuỗi `' key1\n'` trong script sinh ra ký tự xuống dòng thật nên tệp test không biên dịch. Mọi đột biến bị tính "CAUGHT" vì cả tệp lỗi cú pháp. Cùng lúc, một test dùng tham số mặc định nên `insert('bad', undefined)` thực ra truyền tài liệu hợp lệ.
 - **(3) Nguyên nhân gốc:** script phá thử chỉ xem mã thoát khác 0; không phân biệt test đỏ vì lỗi biên dịch với test đỏ vì khẳng định.
 - **(4) Cách sửa đã kiểm chứng:** chạy `typecheck` ngay sau khi sửa test, sửa chuỗi, đổi `insert` dùng tham số rest để phân biệt "không truyền" với `undefined`, rồi chạy lại toàn bộ phá thử: 44/45 bị bắt, 1 sống sót là đột biến tương đương (`docs/evidence/m2-mutation.log`).
+
+### 28. Test xanh trên Linux nhưng đỏ trên macOS vì server trả lời sớm
+- **Ngày / Bài:** 2026-12-31, tuyến avatar Multer
+- **(1) Prompt:** "xác thực phải chạy trước khi đọc thân yêu cầu" (AI viết test gửi tệp 2 MiB + 1 byte không kèm token và mong 401).
+- **(2) Output sai:** test xanh trong môi trường Linux của AI, nhưng trên macOS của sinh viên báo `Error: write ECONNRESET`: server trả 401 khi client còn đang gửi thân lớn nên kết nối bị ngắt.
+- **(3) Nguyên nhân gốc:** test phụ thuộc vào thời điểm đóng kết nối của hệ điều hành; AI chỉ chạy test ở một hệ điều hành.
+- **(4) Cách sửa đã kiểm chứng:** chứng minh thứ tự bằng thân nhỏ mà Multer sẽ từ chối (sai MIME, sai tên trường, có thêm trường văn bản): cả ba phải trả 401 và sink không được gọi. Phá thử lại: "auth removed" và "auth runs after Multer" vẫn bị bắt (`docs/evidence/m1-mutation.log`, `c3aad3c`).
 
 ## Rủi ro còn mở (ghi lại cho trung thực)
 - Mongoose 8 (đề yêu cầu) kéo `mongodb` driver có 2 cảnh báo mức critical trong `npm audit`; bản vá nằm ở Mongoose 9 (thay đổi lớn). Chưa nâng cấp, cần quyết định của người dùng.
