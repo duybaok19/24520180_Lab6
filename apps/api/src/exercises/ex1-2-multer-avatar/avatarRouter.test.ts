@@ -18,14 +18,14 @@ function image(kind: 'png' | 'jpeg' | 'webp', size = 64): Buffer {
   return out;
 }
 
-function setup(save?: AvatarSink['save']) {
+function setup(save?: AvatarSink['save'], cdnBaseUrl = CDN) {
   const sink = { save: vi.fn<AvatarSink['save']>(save ?? (async ({ uid }) => `avatars/${uid}/fixed.png`)) };
   const verifyToken = vi.fn(async (token: string) => {
     if (token !== 'good') throw new Error('bad token');
     return { uid: 'user-1' };
   });
   const app = express();
-  app.use(URL_PATH, createAvatarRouter({ verifyToken, sink, cdnBaseUrl: CDN }));
+  app.use(URL_PATH, createAvatarRouter({ verifyToken, sink, cdnBaseUrl }));
   app.use(errorHandler);
   return { app, sink };
 }
@@ -54,6 +54,13 @@ describe('POST /api/v2/users/me/avatar', () => {
     const res = await request(app).post(URL_PATH).set(auth).attach('avatar', image(kind), { filename: `me.${kind}`, contentType });
     expect(res.status).toBe(201);
     expect(sink.save.mock.calls[0]?.[0].contentType).toBe(contentType);
+  });
+
+  it('does not produce a double slash when the CDN base URL ends with slashes', async () => {
+    const { app } = setup(undefined, `${CDN}//`);
+    const res = await request(app).post(URL_PATH).set(auth).attach('avatar', image('png'), { filename: 'me.png', contentType: 'image/png' });
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ avatarUrl: `${CDN}/avatars/user-1/fixed.png` });
   });
 
   it('ignores a uid sent by the client (the field is also rejected)', async () => {

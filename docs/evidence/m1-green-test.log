@@ -7,11 +7,11 @@ $ npm run test -w @lab6/api -- src/exercises/ex1-2-multer-avatar
  RUN  v5.1.2 <repo>/apps/api
 
  ✓ src/exercises/ex1-2-multer-avatar/avatarSink.test.ts (12 tests) 7ms
- ✓ src/exercises/ex1-2-multer-avatar/avatarRouter.test.ts (27 tests) 72ms
+ ✓ src/exercises/ex1-2-multer-avatar/avatarRouter.test.ts (28 tests) 67ms
 
  Test Files  2 passed (2)
-      Tests  39 passed (39)
-   Start at  03:34:21
-   Duration  308ms (import 59%, tests 23%, transform 16%, worker 1%)
+      Tests  40 passed (40)
+   Start at  03:36:30
+   Duration  295ms (import 55%, tests 25%, transform 19%, worker 1%)
 
 [exit 0]

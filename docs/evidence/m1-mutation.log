@@ -1,0 +1,43 @@
+CAUGHT   router: fileFilter accepts everything (7 failed)
+CAUGHT   router: fileFilter answers late (async) (4 failed)
+CAUGHT   router: fileFilter allows gif (1 failed)
+CAUGHT   router: magic byte check removed (2 failed)
+CAUGHT   router: sniffed type not compared with declared MIME (1 failed)
+CAUGHT   router: size limit +1 (1 failed)
+CAUGHT   router: size limit -1 (1 failed)
+CAUGHT   router: size limit 5 MB instead of 2 MiB (1 failed)
+SURVIVED router: files limit 5
+SURVIVED router: fields allowed
+SURVIVED router: parts limit 10
+CAUGHT   router: auth removed (5 failed)
+CAUGHT   router: auth runs after Multer (3 failed)
+CAUGHT   router: uid hard-coded (2 failed)
+CAUGHT   router: 413 not mapped (1 failed)
+CAUGHT   router: invalid type not mapped (1 failed)
+CAUGHT   router: missing file not handled (1 failed)
+CAUGHT   router: Multer message leaked (4 failed)
+CAUGHT   router: disk storage instead of memory (7 failed)
+CAUGHT   router: wrong field name (10 failed)
+CAUGHT   router: status 200 instead of 201 (5 failed)
+CAUGHT   router: trailing slash of CDN not trimmed (1 failed)
+CAUGHT   router: sink called before the checks (5 failed)
+CAUGHT   sink: uid regex without the end anchor (4 failed)
+CAUGHT   sink: uid regex without the start anchor (5 failed)
+CAUGHT   sink: uid max 127 (1 failed)
+CAUGHT   sink: uid max 129 (1 failed)
+CAUGHT   sink: uid may be empty (1 failed)
+CAUGHT   sink: dot allowed in uid (1 failed)
+CAUGHT   sink: jpeg extension jpeg (1 failed)
+CAUGHT   sink: png extension swapped (3 failed)
+CAUGHT   sink: wrong prefix (5 failed)
+CAUGHT   sink: no content type (1 failed)
+CAUGHT   sink: no content length (1 failed)
+CAUGHT   sink: wrong content length (1 failed)
+CAUGHT   sink: key without id (5 failed)
+CAUGHT   sink: wrong bucket (1 failed)
+CAUGHT   router: fields AND parts both loosened (1 failed)
+DONE
+
+NOTE: 3 SURVIVED are redundant layers (defense in depth), not missing tests:
+ - files limit 5: Multer's .single('avatar') already rejects a second file (LIMIT_UNEXPECTED_FILE).
+ - fields 5 / parts 10 alone: each one still leaves the other limit blocking a text field; loosening both is CAUGHT.
