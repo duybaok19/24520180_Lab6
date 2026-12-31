@@ -36,3 +36,34 @@
 ```
 npm run test -w @lab6/api -- src/bonus/bonus2-data-layer
 ```
+
+## Change stream của MongoDB → Pusher (`postChangeStream.ts`, `pusherPublisher.ts`)
+
+Slide 37 yêu cầu một listener `fullDocument` change stream đẩy bài mới ra kênh Pusher. Web đã nghe kênh `posts`, sự kiện `inserted` (`PostSchema` ở `apps/web`).
+
+### Hợp đồng của `startPostChangeListener`
+
+Tham số: `open(resumeAfter)` (mở một stream, có thể truyền resume token), `publish(payload)`, `cdnBaseUrl`, `onIssue(issue)`, và hai thứ có thể thay khi test: `sleep(ms, signal)` và `maxDelayMs`. Trả về `{ stop(): Promise<void> }`.
+
+1. Chỉ xử lý sự kiện `operationType === 'insert'`. `update`, `replace`, `delete` và loại khác bị bỏ qua, không gọi `publish`.
+2. Bài trong `fullDocument` đổi thành đúng hình dạng mà `GET /api/v2/posts` trả (`serializePost`): `_id` (chuỗi), `authorUid`, `username`, `caption`, `mediaUrl` = `cdnBaseUrl` (bỏ dấu `/` cuối) + `/` + `mediaKey`, `clientRequestId` (chỉ khi có), `createdAt` ISO. Web phải đọc được bằng chính `PostSchema` hiện có.
+3. Tài liệu hỏng (thiếu trường, chuỗi rỗng, `createdAt` không hợp lệ, `clientRequestId` không phải UUID, không có `fullDocument`) bị bỏ, báo `onIssue({ code: 'invalid_document' })` kèm mã sự kiện, không kèm nội dung bài. Stream vẫn chạy tiếp.
+4. `publish` ném lỗi: báo `onIssue({ code: 'publish_failed' })`, bỏ sự kiện đó (chấp nhận mất tối đa một lần, không gửi lặp), stream vẫn chạy tiếp.
+5. Stream lỗi, stream kết thúc, hoặc `open` ném lỗi: báo `onIssue({ code: 'stream_error', name })`, chờ rồi mở lại bằng resume token của sự kiện cuối đã xử lý. Chờ 1s, 2s, 4s, ... tối đa 30s; về lại 1s sau khi nhận được một sự kiện. Lần mở đầu tiên không có resume token.
+6. `onIssue` chỉ nhận mã lỗi và tên lỗi, không bao giờ nhận `message` của driver (có thể chứa chuỗi kết nối).
+7. `stop()` đóng stream đang mở, hủy lần chờ đang diễn ra, không mở lại nữa, rồi trả về khi vòng lặp đã dừng. Gọi hai lần cũng được.
+
+### Hợp đồng của `pusherPublisher.ts`
+
+- `createPostPublisher(pusher)` trả hàm `publish(payload)` gọi đúng một lần `pusher.trigger('posts', 'inserted', payload)`; lỗi của Pusher được ném tiếp để listener báo.
+- `readPusherConfig(env)` đọc `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER`. Thiếu hoặc rỗng thì ném lỗi chỉ nêu **tên** biến, không nêu giá trị nào.
+
+### Nối vào server (không có test, chỉ là keo)
+
+`server.ts` chỉ chạy listener khi `POST_CHANGE_STREAM=1`. `PostModel.watch([{ $match: { operationType: 'insert' } }], { resumeAfter })` cần MongoDB dạng replica set (Atlas có sẵn). Dừng listener khi nhận `SIGTERM`/`SIGINT`.
+
+### Giới hạn đã biết
+
+- Resume token chỉ nằm trong bộ nhớ: nếu tiến trình khởi động lại thì bài chèn trong lúc tắt không được đẩy ra (vẫn có trong `GET /api/v2/posts`).
+- Chạy listener trên đúng một phiên bản server. Hai phiên bản sẽ đẩy mỗi bài hai lần.
+- Giao hàng tối đa một lần (xem mục 4).
